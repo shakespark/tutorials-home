@@ -325,6 +325,15 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/eng" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
+    <article class="tut" style="--tc: var(--t4)" data-progress="ec-done-:14">
+      <div class="kicker">英文伴读 · 中译本对照 · 从信任、市场到自然和投票</div>
+      <h2><a href="/econ/">大众经济学 · 导读</a></h2>
+      <div class="en">Economics: A Very Short Introduction — Partha Dasgupta, Oxford University Press, 2007</div>
+      <p class="desc">剑桥经济学家 Dasgupta 用两个十岁的女孩串起全书：美国中西部的贝基和埃塞俄比亚村子里的德丝塔，问她们的日子为什么差这么多，再一章讲一种制度：信任、社区、市场、科学和技术、家庭、自然、政府。每页用中文讲清贴现、纳什均衡、公共品、外部性、帕累托有效、包容性财富、阿罗定理这些概念，六个能改参数、先猜再跑的模拟器；介绍书里的经济学家和研究，配维基照片；对着译林版译本逐段勘误，收英文里词典帮不上忙的说法，可以记进词本。每页最后讲清作者到底说了什么，2008 年金融危机以后哪些说法站住了、哪些被改写，再给出本站的看法。</p>
+      <ul class="tags"><li>13 页＋开读之前</li><li>全书最短读法</li><li>6 个模拟器</li><li>54 个概念</li><li>230 多条词与短语</li><li>194 条译本勘误</li><li>34 张今天怎么看</li><li>36 块看法与评论</li><li>83 道理解题</li></ul>
+      <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
+      <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/econ" target="_blank" rel="noopener">GitHub ↗</a></div>
+    </article>
   </section>
 
   <section class="sync words" id="words" aria-label="我的词本">
@@ -370,7 +379,7 @@
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (!/^(fr|hw|po|ds|ml|cm|fc|dd|sp|pm|al|bt|up|dw|sg|uc|mm|fb|ts|eg)-star-/.test(k)) continue;
+        if (!/^(fr|hw|po|ds|ml|cm|fc|dd|sp|pm|al|bt|up|dw|sg|uc|mm|fb|ts|eg|ec)-star-/.test(k)) continue;
         n++;
         let s = null; try { s = JSON.parse(localStorage.getItem("home-srs-" + k)); } catch (e) {}
         if (!s || s.d <= Date.now()) due++;
