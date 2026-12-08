@@ -352,6 +352,15 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/artcreate" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
+    <article class="tut" style="--tc: var(--t3)" data-progress="ll-done-:31">
+      <div class="kicker">英文伴读 · 中译本对照 · 从家庭、巫术、民主到饥荒和生育</div>
+      <h2><a href="/lily/">给莉莉的信 · 导读</a></h2>
+      <div class="en">Letters to Lily: On How the World Works — Alan Macfarlane, Profile Books, 2005</div>
+      <p class="desc">剑桥人类学家 Macfarlane 写给外孙女的三十封信，每封回答一个大问题：家人为什么难相处，人为什么打仗、信巫，民主好不好用，为什么有饥荒、为什么要生孩子。每页用中文讲清亲属、庇护、仪式、官僚制、种姓、收益递减、马尔萨斯陷阱这些概念，标出这封信在全书八束里的位置，点出作者一派的「英格兰例外论」哪里是一家之言；书里的民族、地方和人配维基照片，两个先猜再跑的模拟器；对着商务印书馆译本逐段勘误，收英文里词典帮不上忙的说法，可以记进词本。每页最后讲清作者到底说了什么，2005 年以后哪些说法站住了、哪些被改写，再给出本站的看法。</p>
+      <ul class="tags"><li>30 封信＋开读之前</li><li>全书最短读法</li><li>2 个模拟器</li><li>117 个概念</li><li>140 张照片</li><li>530 条词与短语</li><li>316 条译本勘误</li><li>72 张今天怎么看</li><li>76 块看法与评论</li><li>187 道理解题</li></ul>
+      <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
+      <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/lily" target="_blank" rel="noopener">GitHub ↗</a></div>
+    </article>
   </section>
 
   <section class="sync words" id="words" aria-label="我的词本">
@@ -397,7 +406,7 @@
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (!/^(fr|hw|po|ds|ml|cm|fc|dd|sp|pm|al|bt|up|dw|sg|uc|mm|fb|ts|eg|ec)-star-/.test(k)) continue;
+        if (!/^(fr|hw|po|ds|ml|cm|fc|dd|sp|pm|al|bt|up|dw|sg|uc|mm|fb|ts|eg|ec|ll)-star-/.test(k)) continue;
         n++;
         let s = null; try { s = JSON.parse(localStorage.getItem("home-srs-" + k)); } catch (e) {}
         if (!s || s.d <= Date.now()) due++;
