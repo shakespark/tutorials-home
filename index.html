@@ -370,6 +370,15 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/selfimp" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
+    <article class="tut" style="--tc: var(--t2)" data-progress="th-done-:19">
+      <div class="kicker">英文伴读 · 倒着走的时间线、伏笔和回声、舒灵译本删改</div>
+      <h2><a href="/hour13/">第13个小时 · 英文伴读</a></h2>
+      <div class="en">The 13th Hour: A Thriller — Richard Doetsch, Atria Books, 2009</div>
+      <p class="desc">妻子被杀的那晚，Nick 拿到一块金表：每到整点退回两小时，重活那一小时，章号跟着倒数。陪你读英文 Kindle 版，不防剧透：每页一条钟带和「Nick 这一轮」，讲清他这一小时知道什么、改了什么、结果如何；伏笔两头都有卡，埋下的一句和后来用上的一句互链，重演的场面逐句比原文差在哪；纽约郊区、警察和枪械古董配维基照片；收惊悚小说的口语和行话，难句附舒灵译本的译法，标出译本删掉或改了意思的地方，可以记进词本。</p>
+      <ul class="tags"><li>13 章＋后记，18 页＋开读之前</li><li>全书时间线</li><li>36 条伏笔</li><li>57 张回声</li><li>96 张照片</li><li>677 条词与短语</li><li>130 处舒灵译法</li><li>72 处译本删改</li><li>107 道理解题</li></ul>
+      <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
+      <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/hour13" target="_blank" rel="noopener">GitHub ↗</a></div>
+    </article>
   </section>
 
   <section class="sync words" id="words" aria-label="我的词本">
@@ -415,7 +424,7 @@
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (!/^(fr|hw|po|ds|ml|cm|fc|dd|sp|pm|al|bt|up|dw|sg|uc|mm|fb|ts|eg|ec|ll|si)-star-/.test(k)) continue;
+        if (!/^(fr|hw|po|ds|ml|cm|fc|dd|sp|pm|al|bt|up|dw|sg|uc|mm|fb|ts|eg|ec|ll|si|th)-star-/.test(k)) continue;
         n++;
         let s = null; try { s = JSON.parse(localStorage.getItem("home-srs-" + k)); } catch (e) {}
         if (!s || s.d <= Date.now()) due++;
