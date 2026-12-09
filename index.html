@@ -361,6 +361,15 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/lily" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
+    <article class="tut" style="--tc: var(--t1)" data-progress="si-done-:12">
+      <div class="kicker">英文伴读 · 人和原典、证据体检、能拿来用 · 从德尔斐箴言、斯多葛、老子到坚毅和正念</div>
+      <h2><a href="/selfimp/">自我提升的艺术 · 导读</a></h2>
+      <div class="en">The Art of Self-Improvement: Ten Timeless Truths — Anna Katharina Schaffner, Yale University Press, 2021</div>
+      <p class="desc">肯特大学的文化史学者把两千多年的「怎样变好」归成十个主题：认识自己、管住心、放下、做好人、谦卑、化繁为简、想象、坚持、读懂人心、活在当下，每章从古希腊罗马、孔子老子和佛陀讲到今天的畅销书。每页用中文讲清控制二分、无为、认知行为疗法、接纳承诺疗法、坚毅、成长型思维这些概念，标出这一章关乎引论五种基本需求里的哪几种；书里的人配维基照片，作者转述的孔孟老庄、塞涅卡、梭罗附上原典对照；书里转述的心理学研究逐条做证据体检，每章挑一两个能试的练习、标明证据强弱；收英文里词典帮不上忙的说法，可以记进词本。每页最后讲清作者到底说了什么，再给出本站的看法。</p>
+      <ul class="tags"><li>十章＋结语＋开读之前</li><li>全书最短读法</li><li>50 个概念</li><li>50 多张照片</li><li>28 段原典</li><li>210 条词与短语</li><li>30 张证据体检</li><li>21 个练习</li><li>29 块看法与评论</li><li>76 道理解题</li></ul>
+      <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
+      <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/selfimp" target="_blank" rel="noopener">GitHub ↗</a></div>
+    </article>
   </section>
 
   <section class="sync words" id="words" aria-label="我的词本">
@@ -406,7 +415,7 @@
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (!/^(fr|hw|po|ds|ml|cm|fc|dd|sp|pm|al|bt|up|dw|sg|uc|mm|fb|ts|eg|ec|ll)-star-/.test(k)) continue;
+        if (!/^(fr|hw|po|ds|ml|cm|fc|dd|sp|pm|al|bt|up|dw|sg|uc|mm|fb|ts|eg|ec|ll|si)-star-/.test(k)) continue;
         n++;
         let s = null; try { s = JSON.parse(localStorage.getItem("home-srs-" + k)); } catch (e) {}
         if (!s || s.d <= Date.now()) due++;
