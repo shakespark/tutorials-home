@@ -83,12 +83,13 @@
 
   footer { max-width: 920px; margin: 0 auto; padding: 24px 20px 40px; font-size: 13px; color: var(--muted); text-align: center; }
   footer a { color: var(--muted); }
-  /* ===== 书架视图：书脊由下面的 .tut 卡片生成（脚本在页尾），卡片仍是唯一的书单 ===== */
+  /* ===== 书架视图：上面一张新书台，下面一个分格书柜（每格一类，左右翻）。书都由下面的 .tut 卡片现场生成，卡片仍是唯一的书单 ===== */
   .toolbar, .shelf { display: none; }
   html[data-view] .toolbar { display: flex; }
   html[data-view="shelf"] .shelf { display: block; }
   html[data-view="shelf"] .list { display: none; }
-  .tut[hidden], .slot[hidden], .tier[hidden] { display: none; }
+  html[data-view="shelf"] main { max-width: 1160px; }
+  .tut[hidden], .bk[hidden], .tier[hidden], .stage[hidden] { display: none; }
 
   .toolbar { flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 36px 0 0; }
   .views { display: inline-flex; padding: 3px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--border); }
@@ -98,117 +99,114 @@
   .find:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .find svg { flex: none; color: var(--faint); }
   .find input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 8px 0; border: 0; background: none; color: var(--fg); outline: none; }
-  .find input::-webkit-search-cancel-button { cursor: pointer; }
   .find kbd { font: 12px/1 var(--font); color: var(--faint); border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px; margin-right: 6px; }
   .find:focus-within kbd { display: none; }
+  .status { margin: 14px 4px 0; font-size: 16px; color: var(--muted); }
+  .status[hidden] { display: none; }
   .none { margin: 28px 0 0; font-size: 16px; color: var(--muted); }
 
-  /* 木头：胡桃木书柜，背板暗、隔板亮，浅色和深色模式下都一样（它是一件家具） */
+  /* 木头、铜牌、手写卡：浅色和深色模式下都一样（它们是家具和纸） */
   .shelf {
-    --row: 300px; --plank: 20px;
-    --wood-hi: #b07d50; --wood: #8a5a35; --wood-lo: #5e3b20; --back: #2e1f14; --brass-hi: #f1d897; --brass: #c79f52; --brass-lo: #8a6a2c;
+    --wood-hi: #b07d50; --wood: #8a5a35; --wood-lo: #5e3b20; --back: #2e1f14;
+    --brass: linear-gradient(180deg, #f1d897, #c79f52 45%, #8a6a2c);
+    --serif: Georgia, "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+    --hand: "Kaiti SC", "STKaiti", "KaiTi", "BiauKai", serif;
     margin: 18px 0 0;
   }
-  .caption { position: sticky; top: 0; z-index: 3; min-height: 60px; margin: 0 0 14px; padding: 8px 4px 6px; background: var(--bg); }   /* 看下面几层时，书名说明不滚出屏幕 */
-  .caption .ct { font-size: 19px; font-weight: 700; line-height: 1.4; }
-  .caption .ct small { font-size: 14px; font-weight: 400; color: var(--muted); margin-left: 8px; }
-  .caption .cs { font-size: 14.5px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
-  .caption .cs b { color: var(--ok); font-weight: 600; }
+  .plate { display: inline-flex; align-items: baseline; gap: 10px; margin: 0; padding: 4px 22px 5px; border-radius: 3px; background: var(--brass);
+           color: #3a2a10; font: 700 17px/1.4 var(--font); letter-spacing: .14em; text-shadow: 0 1px 0 rgba(255,255,255,.45);
+           box-shadow: inset 0 0 0 1px rgba(90,60,10,.5), 0 2px 3px rgba(0,0,0,.45); }
+  .plate small { font-size: 13px; font-weight: 600; letter-spacing: 0; color: #5a4317; }
 
-  .case {
-    position: relative; padding: 0 18px 22px; border-radius: 8px 8px 4px 4px;
-    background:
-      repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 7px, rgba(0,0,0,.05) 7px 9px, transparent 9px 15px),
-      linear-gradient(90deg, var(--wood-lo), var(--wood) 3%, var(--wood-hi) 12%, var(--wood) 40%, var(--wood-hi) 75%, var(--wood) 92%, var(--wood-lo));
-    box-shadow: 0 2px 0 var(--wood-lo), 0 40px 50px -30px rgba(40,20,5,.55), 0 10px 18px -10px rgba(40,20,5,.35);
-  }
-  .case::before { /* 顶上的檐板 */
-    content: ""; display: block; height: 22px; margin: 0 -26px 18px; border-radius: 6px 6px 2px 2px;
-    background: linear-gradient(180deg, var(--wood-hi), var(--wood) 55%, var(--wood-lo));
-    box-shadow: 0 3px 4px rgba(0,0,0,.35);
-  }
-  .tier { display: contents; }
-  .lead { display: flex; }   /* 隔板和这一类的第一本书不分开，免得隔板落在上一层的末尾 */
-  /* 分类隔板：比书高一截，竖写类别和本数 */
-  .divider { height: var(--row); padding: 0 4px var(--plank) 6px; display: flex; align-items: flex-end; }
-  .divider .lab {
-    writing-mode: vertical-rl; display: flex; justify-content: space-between; align-items: center;
-    height: calc(var(--row) - var(--plank) - 16px); width: 38px; padding: 16px 0 14px; border-radius: 5px 5px 0 0;
-    font: 700 17px/1 var(--font); letter-spacing: .22em; color: #3a2a10; text-shadow: 0 1px 0 rgba(255,255,255,.45);
-    background: linear-gradient(90deg, var(--brass-lo), var(--brass) 18%, var(--brass-hi) 45%, var(--brass) 75%, var(--brass-lo));
-    box-shadow: inset 0 0 0 1px rgba(90,60,10,.55), 3px 0 4px rgba(0,0,0,.45);
-  }
-  .divider small { font-size: 13px; font-weight: 600; letter-spacing: .05em; color: #5a4317; }
-  .divider .tcy { text-combine-upright: all; }
-  .shelfrow {
-    display: flex; flex-wrap: wrap; align-content: flex-start; padding: 0 10px; border-radius: 2px;
-    background:
-      /* 隔板：上沿高光、正面、下沿 */
-      linear-gradient(180deg, transparent calc(var(--row) - var(--plank)), var(--wood-hi) calc(var(--row) - var(--plank)), #c08d5e calc(var(--row) - var(--plank) + 2px), var(--wood) calc(var(--row) - var(--plank) + 5px), var(--wood-lo) calc(var(--row) - 1px), #3a2412 var(--row)) 0 0 / 100% var(--row) repeat-y,
-      /* 书在隔板上的投影 */
-      linear-gradient(180deg, transparent calc(var(--row) - var(--plank) - 26px), rgba(0,0,0,.45) calc(var(--row) - var(--plank))) 0 0 / 100% var(--row) repeat-y,
-      repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 2px, transparent 2px 11px),
-      var(--back);
-    box-shadow: inset 0 14px 22px -10px rgba(0,0,0,.75), inset 10px 0 16px -10px rgba(0,0,0,.6), inset -10px 0 16px -10px rgba(0,0,0,.6);
-  }
-  .slot { height: var(--row); padding: 0 1px var(--plank); display: flex; align-items: flex-end; }
+  /* 新书台 */
+  .stage { position: relative; overflow: hidden; padding: 74px 24px 0; border-radius: 12px 12px 0 0;
+           background: radial-gradient(ellipse 60% 70% at 50% -8%, rgba(255,210,140,.55), rgba(255,210,140,0) 70%), linear-gradient(180deg, #3b2919, #21150c); }
+  .stage > .plate { position: absolute; left: 28px; top: 24px; }
+  .table { position: relative; z-index: 1; display: flex; justify-content: center; align-items: flex-end; gap: 110px; min-height: 400px; }
+  .table-top { height: 66px; margin: 0 -24px; background: linear-gradient(180deg, #c08d5e, #a3714a 8%, #8a5a35 30%, #5e3b20); box-shadow: 0 -10px 30px rgba(0,0,0,.45); }
+  .feat { position: relative; margin: 0; display: flex; flex-direction: column; align-items: center; }
+  .feat > a { display: block; line-height: 0; }
+  .feat img, .feat .made { display: block; border-radius: 1px 4px 4px 1px; box-shadow: 0 30px 40px rgba(0,0,0,.65), 0 0 0 1px rgba(0,0,0,.2); }
+  .feat.main img, .feat.main .made { width: 240px; }
+  .feat.main .made { height: 360px; }
+  .feat.side img, .feat.side .made { width: 160px; }
+  .feat.side .made { height: 240px; }
+  .feat.left > a { transform: rotate(-4deg); transform-origin: bottom center; }
+  .feat.right > a { transform: rotate(4deg); transform-origin: bottom left; }
+  .feat.main::after { content: ""; display: block; width: 280px; height: 10px; border-radius: 2px; background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,.12)); }
+  .stack { display: flex; flex-direction: column; align-items: center; }
+  .stack i { display: block; height: 22px; border-radius: 2px; box-shadow: 0 2px 2px rgba(0,0,0,.35); }
+  .stack i:nth-child(1) { width: 236px; background: linear-gradient(90deg, #1e3354, #2f4a72 40%, #1e3354); }
+  .stack i:nth-child(2) { width: 222px; background: linear-gradient(90deg, #6e1f24, #8c3036 40%, #6e1f24); }
+  .stack i:nth-child(3) { width: 246px; height: 26px; background: linear-gradient(90deg, #c8a66a, #e0c48e 40%, #c8a66a); }
+  .talker { position: absolute; bottom: 14px; z-index: 2; width: 220px; padding: 0 0 12px; background: #fbf6e9; color: #2a1d10; border-radius: 3px; box-shadow: 0 10px 18px rgba(0,0,0,.5); }
+  .talker b { display: block; padding: 4px 14px; border-radius: 3px 3px 0 0; background: #b3261e; color: #fff; font-size: 14px; letter-spacing: .15em; }
+  .talker.reading b { background: #1f8a4c; }
+  .talker p { margin: 10px 14px 0; font: 18px/1.5 var(--hand); }
+  .talker small { display: block; margin: 6px 14px 0; font-size: 13px; color: #6b5a40; }
+  .talker a { color: #1f6b3d; font-weight: 700; }
+  .talker.reading p { font-size: 17px; }
+  .talker .bar { margin: 12px 14px 0; height: 6px; border-radius: 99px; background: #e6dfcc; overflow: hidden; }
+  .talker .bar i { display: block; height: 100%; background: #1f8a4c; }
+  .feat.main .talker { left: calc(100% - 110px); width: 236px; transform: rotate(3deg); }
+  .feat.left .talker { left: -40px; width: 196px; transform: rotate(-3deg); bottom: 40px; }
+  .feat.right .talker { left: 30px; width: 180px; transform: rotate(-2deg); }
 
-  .book {
-    --foil: #d9b768;
-    position: relative; display: flex; flex-direction: column; align-items: center;
-    width: var(--w); height: var(--h); color: var(--ink); text-decoration: none; border-radius: 3px 3px 2px 2px;
-    background-color: var(--c);
-    background-image:
-      linear-gradient(90deg, rgba(0,0,0,.38), rgba(255,255,255,.16) 16%, rgba(255,255,255,.06) 34%, rgba(0,0,0,.04) 62%, rgba(0,0,0,.34)),
-      repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px);
-    box-shadow: inset 0 0 0 1px rgba(0,0,0,.28), inset 0 2px 0 rgba(255,255,255,.14), 2px 0 3px rgba(0,0,0,.35);
-    transition: transform .22s cubic-bezier(.2,.8,.3,1.2), box-shadow .22s;
-  }
-  .book.light { --foil: #7a5a22; }
-  .book:hover { text-decoration: none; transform: translateY(-10px); box-shadow: inset 0 0 0 1px rgba(0,0,0,.28), inset 0 2px 0 rgba(255,255,255,.14), 3px 6px 10px rgba(0,0,0,.45); }
-  .book:focus-visible { outline: 3px solid #ffd479; outline-offset: 3px; transform: translateY(-10px); }
-  .book.out { transform: translateY(-18px) rotate(-1.5deg); }
-  /* 烫金的线：三种书脊做法轮着用 */
-  .book::before, .book::after { content: ""; position: absolute; left: 0; right: 0; pointer-events: none; }
-  .book.v0::before { top: 12px; height: 7px; border-top: 2px solid var(--foil); border-bottom: 1px solid var(--foil); opacity: .85; }
-  .book.v0::after { bottom: 12px; height: 7px; border-top: 1px solid var(--foil); border-bottom: 2px solid var(--foil); opacity: .85; }
-  .book.v1::before { top: 0; height: 26px; background: rgba(0,0,0,.28); border-bottom: 2px solid var(--foil); border-radius: 3px 3px 0 0; }
-  .book.v1::after { bottom: 0; height: 18px; background: rgba(0,0,0,.28); border-top: 2px solid var(--foil); }
-  .book.v2::before { top: 10px; bottom: 10px; left: 5px; right: 5px; border: 1px solid var(--foil); border-radius: 2px; opacity: .7; }
-  .book .tw { flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px 0 6px; min-height: 0; }
-  .book .t {
-    writing-mode: vertical-rl; text-orientation: mixed; max-inline-size: var(--avail); text-wrap: balance;
-    font: 600 var(--fs)/1.12 Georgia, "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", "KaiTi", serif; letter-spacing: .04em;
-    text-shadow: 0 1px 0 rgba(0,0,0,.25);
-  }
-  .book.light .t { text-shadow: 0 1px 0 rgba(255,255,255,.3); }
-  .book .t .tcy { text-combine-upright: all; }
-  .book.cjk .t { letter-spacing: 0; }
-  .book .k { font-size: 12px; line-height: 1; letter-spacing: .1em; padding: 0 0 30px; color: var(--foil); font-weight: 600; filter: brightness(1.15); }
-  .book.light .k { filter: none; }
-  .book .star { flex: none; width: 18px; height: 18px; margin: 0 0 8px; background: var(--foil); clip-path: polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%); filter: brightness(1.2); }
-  .book .ribbon { /* 读到一半：书签带从书顶露出来 */
-    position: absolute; top: -13px; right: 24%; width: 9px; height: 17px; background: linear-gradient(90deg, #8f1d17, #c8352b 50%, #8f1d17);
-    clip-path: polygon(0 0, 50% 30%, 100% 0, 100% 100%, 0 100%);
-  }
+  /* 分格书柜 */
+  .case { position: relative; padding: 0 18px 24px; border-radius: 0 0 4px 4px;
+          background: repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 7px, rgba(0,0,0,.05) 7px 9px, transparent 9px 15px),
+                      linear-gradient(90deg, var(--wood-lo), var(--wood) 3%, var(--wood-hi) 12%, var(--wood) 40%, var(--wood-hi) 75%, var(--wood) 92%, var(--wood-lo));
+          box-shadow: 0 40px 50px -30px rgba(40,20,5,.55); }
+  .case::before { content: ""; display: block; height: 22px; margin: 0 -26px; border-radius: 4px 4px 2px 2px; background: linear-gradient(180deg, var(--wood-hi), var(--wood) 55%, var(--wood-lo)); box-shadow: 0 3px 4px rgba(0,0,0,.35); }
+  .rail { height: 50px; display: flex; align-items: center; padding: 0 20px; }
+  .cell { --cell: 304px; --ledge: 74px; --pad: 34px; --bw: 140px; --bh: 196px; --side: 100px;
+          position: relative; height: var(--cell); overflow: hidden;
+          background: radial-gradient(ellipse 60% 110% at 50% 0%, rgba(255,214,150,.3), rgba(255,214,150,0) 70%), repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 2px, transparent 2px 11px), var(--back);
+          box-shadow: inset 0 16px 24px -12px rgba(0,0,0,.8), inset 14px 0 18px -12px rgba(0,0,0,.7), inset -14px 0 18px -12px rgba(0,0,0,.7); }
+  .cell::before { /* 灯带 */ content: ""; position: absolute; left: 8%; right: 8%; top: 0; height: 3px; background: linear-gradient(90deg, rgba(255,226,168,0), #ffe2a8 20%, #ffe2a8 80%, rgba(255,226,168,0)); box-shadow: 0 0 22px 6px rgba(255,214,150,.4); }
+  .cell::after { /* 隔板，正面像价签槽 */ content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--ledge); background: linear-gradient(180deg, #c99a6b 0, #a3714a 7px, #8a5a35 8px, #7a4e2d 45%, #5e3b20); box-shadow: 0 -6px 14px rgba(0,0,0,.45); }
+  .track { position: relative; z-index: 1; display: flex; gap: 30px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scroll-padding: 0 var(--side);
+           padding: var(--pad) var(--side) 0; scrollbar-width: none;
+           --fl: 90px; --fr: 90px;
+           -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%);
+           mask-image: linear-gradient(90deg, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); }
+  .track::-webkit-scrollbar { display: none; }
+  .track[data-edge~="start"] { --fl: 0px; }   /* 到头的一边不淡出 */
+  .track[data-edge~="end"] { --fr: 0px; }
+  .bk { flex: none; width: var(--bw); scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; color: #2a1d10; text-decoration: none; }
+  .bk:hover { text-decoration: none; }
+  .bk .fr { position: relative; width: var(--bw); height: var(--bh); display: flex; align-items: flex-end; justify-content: center; }
+  .bk img, .bk .made { display: block; max-width: var(--bw); max-height: var(--bh); border-radius: 1px 3px 3px 1px; box-shadow: 0 14px 20px -4px rgba(0,0,0,.7), 0 0 0 1px rgba(0,0,0,.25); transition: transform .25s cubic-bezier(.2,.8,.3,1.2); }
+  .bk .made { width: calc(var(--bw) - 6px); height: var(--bh); }
+  .bk:hover img, .bk:hover .made, .bk:focus-visible img, .bk:focus-visible .made, .bk.out img, .bk.out .made { transform: translateY(-8px); }
+  .bk:focus-visible { outline: none; }
+  .bk:focus-visible .tag { outline: 3px solid #ffd479; outline-offset: 2px; }
+  .tag { margin-top: 12px; width: calc(var(--bw) - 6px); box-sizing: border-box; padding: 5px 8px 6px; background: #fbf6e9; border-radius: 2px; text-align: center;
+         box-shadow: inset 0 0 0 1px rgba(120,90,40,.25), 0 2px 3px rgba(0,0,0,.35); }
+  .tag span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; font-weight: 700; line-height: 1.3; }
+  .tag i { display: block; margin-top: 4px; height: 4px; border-radius: 99px; background: #e5dcc8; overflow: hidden; }
+  .tag i b { display: block; height: 100%; background: #1f8a4c; }
+  .ribbon { position: absolute; top: -10px; right: 22%; width: 12px; height: 30px; background: linear-gradient(90deg, #8f1d17, #c8352b 50%, #8f1d17); clip-path: polygon(0 0, 50% 22%, 100% 0, 100% 100%, 0 100%); }
+  .made { box-sizing: border-box; padding: 14px 11px; display: flex; flex-direction: column; justify-content: space-between; background: var(--c); color: #f3e6c4; outline: 1px solid rgba(243,230,196,.5); outline-offset: -7px; text-align: left; }
+  .made span { font: 700 19px/1.25 var(--serif); }
+  .made small { font-size: 12px; opacity: .8; }
+  .arw { position: absolute; z-index: 2; top: calc(var(--pad) + var(--bh) / 2 - 30px); width: 60px; height: 60px; border-radius: 50%; border: 2px solid #c79f52;
+         background: rgba(30,20,12,.62); color: #f3e6c4; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px rgba(0,0,0,.5); transition: opacity .2s, background .2s; }
+  .arw:hover { background: rgba(30,20,12,.88); }
+  .arw:focus-visible { outline: 3px solid #ffd479; outline-offset: 2px; }
+  .arw:disabled { opacity: .25; cursor: default; }
+  .arw[hidden] { display: none; }
+  .arw.prev { left: 18px; } .arw.next { right: 18px; }
 
   /* 抽出来的书 */
   .pull { padding: 0; border: 0; background: none; max-width: min(760px, calc(100vw - 24px)); width: 100%; overflow: visible; color: var(--fg); }
   .pull::backdrop { background: rgba(25,15,8,.55); backdrop-filter: blur(2px); }
   .pull[open] { animation: pull-in .28s cubic-bezier(.2,.8,.3,1); }
   @keyframes pull-in { from { opacity: 0; transform: translateY(24px) scale(.97); } }
-  .pull .in { position: relative; display: grid; grid-template-columns: 220px 1fr; background: var(--surface); border-radius: 6px 12px 12px 6px; box-shadow: 0 24px 60px rgba(0,0,0,.45); overflow: hidden; }
-  .cover {
-    position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: 30px 22px 24px 32px; color: var(--ink); text-decoration: none;
-    background-color: var(--c);
-    background-image: linear-gradient(90deg, rgba(0,0,0,.35), rgba(0,0,0,.08) 9%, rgba(255,255,255,.1) 11%, transparent 14%), repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px);
-  }
-  .cover:hover { text-decoration: none; }
-  .cover::before { content: ""; position: absolute; inset: 12px 12px 12px 22px; border: 1px solid var(--foil); opacity: .7; pointer-events: none; }
-  .cover .ct { font: 700 25px/1.3 Georgia, "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", "KaiTi", serif; overflow-wrap: anywhere; }
-  .cover .ca { font-size: 14px; line-height: 1.5; opacity: .85; }
-  .cover .ck { font-size: 13px; letter-spacing: .1em; color: var(--foil); filter: brightness(1.15); }
-  .cover.light .ck { filter: none; }
+  .pull .in { position: relative; display: grid; grid-template-columns: 240px 1fr; background: var(--surface); border-radius: 6px 12px 12px 6px; box-shadow: 0 24px 60px rgba(0,0,0,.45); overflow: hidden; }
+  .pull .cover { display: flex; align-items: center; justify-content: center; padding: 28px 24px; background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,210,140,.35), rgba(255,210,140,0) 70%), #2e1f14; }
+  .pull .cover img, .pull .cover .made { width: 100%; max-width: 192px; box-shadow: 0 18px 28px rgba(0,0,0,.6); border-radius: 1px 4px 4px 1px; }
+  .pull .cover .made { height: 280px; }
   .pull .tut { border: 0; border-radius: 0; box-shadow: none; padding: 26px 28px 24px; max-height: min(78vh, 640px); overflow: auto; }
   .pull .tut h2 { padding-right: 36px; }
   .pull .tut h2 a::after { display: none; }
@@ -217,25 +215,42 @@
   .pull .x { position: absolute; top: 12px; right: 12px; z-index: 2; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--surface-2); color: var(--fg); font-size: 22px; line-height: 1; cursor: pointer; }
   .pull .x:hover { background: var(--border); }
 
-  @media (max-width: 600px) {
-    .shelf { --row: 252px; --plank: 16px; }
-    .case { padding: 0 10px 16px; }
-    .case::before { margin: 0 -16px 12px; }
-    .case::before { margin: 0 -16px; }
-    .shelfrow { padding: 0 4px; }
-    .pull .in { grid-template-columns: 1fr; }
-    .cover { min-height: 0; padding: 24px 22px 20px 30px; }
-    .cover .ct { font-size: 22px; }
-    .pull .in { max-height: calc(100dvh - 40px); overflow: auto; }
+  @media (max-width: 760px) {
+    .stage { padding: 64px 12px 0; }
+    .table { gap: 18px; min-height: 0; }
+    .table-top { margin: 0 -12px; height: 44px; }
+    .feat.main img, .feat.main .made { width: 150px; }
+    .feat.main .made { height: 225px; }
+    .feat.main::after { width: 170px; }
+    .feat.side img, .feat.side .made { width: 92px; }
+    .feat.side .made { height: 138px; }
+    .stack { display: none; }
+    .talker { position: static; width: auto; margin: 14px 0 0; transform: none !important; }
+    .feat.side .talker { display: none; }
+    .table { flex-wrap: wrap; }
+    .feat.main { order: -1; flex-basis: 100%; }
+    .feat.main .talker { max-width: 300px; }
+    .case { padding: 0 8px 14px; }
+    .case::before { margin: 0 -14px; }
+    .rail { padding: 0 8px; }
+    .cell { --cell: 244px; --ledge: 70px; --pad: 26px; --bw: 104px; --bh: 148px; --side: 18px; }
+    .track { gap: 16px; --fl: 30px; --fr: 30px; }
+    .tag span { font-size: 13px; }
+    .arw { width: 44px; height: 44px; top: calc(var(--pad) + var(--bh) / 2 - 22px); }
+    .arw.prev { left: 6px; } .arw.next { right: 6px; }
+    .pull .in { grid-template-columns: 1fr; max-height: calc(100dvh - 40px); overflow: auto; }
+    .pull .cover { padding: 20px; }
+    .pull .cover img, .pull .cover .made { max-width: 130px; }
+    .pull .cover .made { height: 190px; }
     .pull .tut { max-height: none; overflow: visible; padding: 20px 20px 22px; }
   }
   @media (prefers-color-scheme: dark) {
-    .shelf { --wood-hi: #8f633d; --wood: #6c4527; --wood-lo: #432913; --back: #1c130c; --brass-hi: #e3c682; --brass: #b38c43; }
     .pull::backdrop { background: rgba(0,0,0,.65); }
     .pull .tut .foot .go { color: #16171a; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .book { transition: none; }
+    .bk img, .bk .made, .arw { transition: none; }
+    .track { scroll-behavior: auto; }
     .pull[open] { animation: none; }
   }
 </style>
@@ -259,18 +274,24 @@
     </label>
   </div>
 
+  <p class="status" id="status" role="status" hidden></p>
   <section class="shelf" id="shelf" aria-label="书架">
-    <div class="caption" id="caption"></div>
+    <section class="stage" id="stage" aria-label="新书台">
+      <h2 class="plate">新书台</h2>
+      <div class="table" id="table"></div>
+      <div class="table-top"></div>
+    </section>
     <div class="case" id="case"></div>
   </section>
   <p class="none" id="none" hidden>没有找到。换个词试试，书名、作者、话题都能搜，中英文都行。</p>
   <dialog class="pull" id="pull" aria-labelledby="pull-title"></dialog>
 
   <!-- 新增教程：复制一个 .tut 块，改链接、文字和主题色（--tc: var(--t1..t4)）。
-       data-shelf="分类" 决定它在书架的哪一层（层的顺序见页尾书架脚本的 ORDER，新名字会自动加一层）。
+       data-shelf="分类" 决定它在书柜的哪一格（格的顺序见页尾书架脚本的 ORDER，新名字会自动加一格）；data-pitch 可选，上新书台时手写卡上的一句话。
+       封面放 covers/<目录名>.jpg（宽 300px 左右）；没有封面图就写 data-cover="none"，自动画一张布面封面。
        data-progress="前缀:总数" 可选：教程在本站 localStorage 里用 "前缀+编号" = true 记录学完的单元，首页据此显示进度。 -->
   <section class="list" aria-label="全部教程">
-    <article class="tut" data-shelf="计算机与工程" style="--tc: var(--t1)" data-progress="ostep-done-:40">
+    <article class="tut" data-shelf="计算机与工程" data-cover="none" style="--tc: var(--t1)" data-progress="ostep-done-:40">
       <div class="kicker">操作系统</div>
       <h2><a href="/ostep/">OSTEP 图解</a></h2>
       <div class="en">Operating Systems: Three Easy Pieces</div>
@@ -486,7 +507,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/systems" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="思想与社会" style="--tc: var(--t2)" data-progress="rp-done-:50">
+    <article class="tut" data-shelf="思想与社会" data-cover="none" style="--tc: var(--t2)" data-progress="rp-done-:50">
       <div class="kicker">全文对照 · 导读 · 站上直接读英中对照全文，全书十卷</div>
       <h2><a href="/republic/">理想国 · 对照导读</a></h2>
       <div class="en">Plato, Republic — Paul Shorey 英译（Loeb，1930 / 1935），本站中文新译</div>
@@ -513,7 +534,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/econ" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="思想与社会" style="--tc: var(--t1)" data-progress="xt-done-:16">
+    <article class="tut" data-shelf="思想与社会" data-pitch="中国乡下的社会是怎么搭起来的？费孝通的十四篇短文。" style="--tc: var(--t1)" data-progress="xt-done-:16">
       <div class="kicker">中文经典 · 读懂概念和主线 · 从熟人社会、差序格局到长老统治</div>
       <h2><a href="/xiangtu/">乡土中国 · 导读</a></h2>
       <div class="en">费孝通《乡土中国》，1948 年上海观察社初版；读北京大学出版社「未名社科」电子版</div>
@@ -522,7 +543,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/xiangtu" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="思想与社会" style="--tc: var(--t2)" data-progress="ac-done-:13">
+    <article class="tut" data-shelf="思想与社会" data-pitch="伟大的作品为什么伟大？余秋雨在上戏讲课的教材。" style="--tc: var(--t2)" data-progress="ac-done-:13">
       <div class="kicker">中文原著 · 读懂概念、人和作品、主线 · 从两难结构、集体无意识到空筐结构</div>
       <h2><a href="/artcreate/">艺术创造学 · 导读</a></h2>
       <div class="en">余秋雨《艺术创造学》，1987 年初版名《艺术创造工程》；读长江文艺出版社 2013 年电子版</div>
@@ -531,7 +552,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/artcreate" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="思想与社会" style="--tc: var(--t3)" data-progress="ll-done-:31">
+    <article class="tut" data-shelf="思想与社会" data-pitch="剑桥人类学家写给外孙女的三十封信，每封回答一个大问题。" style="--tc: var(--t3)" data-progress="ll-done-:31">
       <div class="kicker">英文伴读 · 中译本对照 · 从家庭、巫术、民主到饥荒和生育</div>
       <h2><a href="/lily/">给莉莉的信 · 导读</a></h2>
       <div class="en">Letters to Lily: On How the World Works — Alan Macfarlane, Profile Books, 2005</div>
@@ -540,7 +561,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/lily" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="思想与社会" style="--tc: var(--t1)" data-progress="si-done-:12">
+    <article class="tut" data-shelf="思想与社会" data-pitch="两千多年的「怎样变好」归成十个主题，每章挑一两个能试的练习。" style="--tc: var(--t1)" data-progress="si-done-:12">
       <div class="kicker">英文伴读 · 人和原典、证据体检、能拿来用 · 从德尔斐箴言、斯多葛、老子到坚毅和正念</div>
       <h2><a href="/selfimp/">自我提升的艺术 · 导读</a></h2>
       <div class="en">The Art of Self-Improvement: Ten Timeless Truths — Anna Katharina Schaffner, Yale University Press, 2021</div>
@@ -549,7 +570,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/selfimp" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="文学与传记" style="--tc: var(--t2)" data-progress="th-done-:19">
+    <article class="tut" data-shelf="文学与传记" data-pitch="妻子被杀那晚，他拿到一块金表：每到整点倒退两小时，章号跟着倒数。" style="--tc: var(--t2)" data-progress="th-done-:19">
       <div class="kicker">英文伴读 · 倒着走的时间线、伏笔和回声、舒灵译本删改</div>
       <h2><a href="/hour13/">第13个小时 · 英文伴读</a></h2>
       <div class="en">The 13th Hour: A Thriller — Richard Doetsch, Atria Books, 2009</div>
@@ -598,132 +619,98 @@
   });
 </script>
 <script>
-  // 书架：从上面的 .tut 卡片生成书脊，按 data-shelf 分层（没写的放进「其他」层）。新增一本书只要照旧复制卡片、写上 data-shelf。
+  // 书架视图：新书台＋分格书柜，都从上面的 .tut 卡片生成。新增一本书：照旧复制卡片，写上 data-shelf（哪一格）、可选 data-pitch（上新书台时手写卡上的一句话），
+  // 再把 300px 宽的封面放进 covers/<目录名>.jpg。没有封面图的书写 data-cover="none"，自动画一张布面封面。
   (() => {
     const ORDER = ["计算机与工程", "科学与历史", "经济与商业", "思想与社会", "文学与传记"];
-    // 布面颜色：[底色, 是否浅色]。浅色的书脊用深色字
-    const CLOTH = [["#6e1f24"], ["#1e3354"], ["#24503a"], ["#c8a66a", 1], ["#1f5e63"], ["#4d2c5c"], ["#8a4325"], ["#2f3136"], ["#e6dbc0", 1],
-                   ["#3e5672"], ["#7d2846"], ["#4c5a2a"], ["#c39a2e", 1], ["#192338"], ["#9a4a1c"], ["#5f7a6a"]];
-    const root = document.documentElement, shelf = document.getElementById("shelf"), kase = document.getElementById("case"),
-          cap = document.getElementById("caption"), dlg = document.getElementById("pull"), find = document.getElementById("find"), none = document.getElementById("none");
+    const CLOTH = ["#6e1f24", "#1e3354", "#24503a", "#1f5e63", "#4d2c5c", "#8a4325", "#3e5672", "#7d2846"];
+    // 首页线上的地址是 /，文件却在 /_home/ 里（见 README）；本地直接打开时用相对路径
+    const BASE = location.protocol === "file:" || !/^\/(_home\/.*)?$/.test(location.pathname) ? "" : "/_home/";
+    const root = document.documentElement, $ = (id) => document.getElementById(id);
+    const shelf = $("shelf"), stage = $("stage"), table = $("table"), kase = $("case"), dlg = $("pull"), find = $("find"), none = $("none"), status = $("status");
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; };
-    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-    const books = [...document.querySelectorAll(".list .tut")].map((el) => {
-      const a = el.querySelector("h2 a"), full = a.textContent.trim();
+    const books = [...document.querySelectorAll(".list .tut")].map((el, i) => {
+      const a = el.querySelector("h2 a"), full = a.textContent.trim(), href = a.getAttribute("href");
       let [title, kind = ""] = full.split(" · ");
       const m = !kind && title.match(/^(.+?)\s+(图解|精读)$/);
       if (m) [, title, kind] = m;
-      kind = kind.replace("英文伴读", "伴读").replace("对照导读", "对照");
-      const en = el.querySelector(".en")?.textContent.trim() || "";
+      const en = el.querySelector(".en")?.textContent.trim() || "", desc = el.querySelector(".desc")?.textContent.trim() || "";
       const author = (en.split(" — ")[1] || "").split(/[,，（(]/)[0].replace(/\s*主编$/, "").trim();
       const [, total] = (el.dataset.progress || ":0").split(":");
-      return { el, href: a.getAttribute("href"), full, title, kind, en, author, shelf: el.dataset.shelf || "其他",
-               kicker: el.querySelector(".kicker")?.textContent.trim() || "", total: +total || 0, done: +el.dataset.done || 0,
-               hay: (el.textContent + " " + a.getAttribute("href")).toLowerCase() };
+      const first = desc.split("。")[0];
+      return { i, el, href, full, nocover: el.dataset.cover === "none", title, kind, author, slug: href.replace(/\//g, ""), shelf: el.dataset.shelf || "其他",
+               pitch: el.dataset.pitch || (first.length > 46 ? first.slice(0, 44) + "……" : first + "。"),
+               total: +total || 0, done: +el.dataset.done || 0, hay: (el.textContent + " " + href).toLowerCase() };
     });
+    const reading = (b) => b.done > 0 && b.done < b.total;
+    const made = (b) => `<div class="made" style="--c:${CLOTH[hash(b.slug) % CLOTH.length]}"><span>${esc(b.title)}</span><small>${esc(b.author)}</small></div>`;
+    const cover = (b) => b.nocover ? made(b) : `<img src="${BASE}covers/${esc(b.slug)}.jpg" alt="" loading="lazy" data-i="${b.i}">`;
+    // 封面图缺了（比如 OSTEP、理想国没有封面）就换成布面封面
+    document.addEventListener("error", (e) => {
+      const img = e.target;
+      if (img.tagName !== "IMG" || img.dataset.i == null) return;
+      img.outerHTML = made(books[img.dataset.i]);
+    }, true);
 
-    // 书名的视觉长度：汉字 1，西文字母约 0.6，空格 0.35
-    const vlen = (s) => [...s].reduce((n, c) => n + (c === " " ? .35 : /[⺀-￿]/.test(c) ? 1 : .62), 0);
-    let last = -1;
-    const spine = (b, small) => {
-      const h0 = hash(b.href), k = small ? .82 : 1;
-      let ci = h0 % CLOTH.length;
-      if (ci === last || (CLOTH[ci][1] && CLOTH[last]?.[1])) ci = (ci + 5) % CLOTH.length;
-      last = ci;
-      const [c, light] = CLOTH[ci];
-      const h = Math.round((214 + (h0 >> 8) % 48) * k);
-      let w = Math.round((52 + Math.min(18, b.total * .45)) * k);
-      const avail = h - (b.total && b.done >= b.total ? 114 : 88) * k, len = vlen(b.title);   // 读完的书底下要留出金星的位置
-      let cols = 1, fs;
-      for (; cols <= 3; cols++) { fs = Math.min(20 * k, cols * avail / len, cols === 1 ? w - 18 : 99); if (fs >= (cols === 1 ? 15 : 13) * k) break; }
-      cols = Math.min(cols, 3);
-      w = Math.max(w, Math.ceil(cols * fs * 1.16 + 18));
-      const t = /[一-鿿]/.test(b.title) ? esc(b.title).replace(/\d{1,2}/g, '<span class="tcy">$&</span>') : esc(b.title);
-      const rib = b.done && b.done < b.total ? '<i class="ribbon"></i>' : "", star = b.total && b.done >= b.total ? '<i class="star"></i>' : "";
-      return `<div class="slot"><a class="book v${(h0 >> 4) % 3}${light ? " light" : ""}${/[\u4e00-\u9fff]/.test(b.title) ? " cjk" : ""}" href="${esc(b.href)}" aria-label="${esc(b.full)}" data-i="${books.indexOf(b)}"
-        style="--c:${c};--ink:${light ? "#2a1d10" : "#f3e6c4"};--w:${w}px;--h:${h}px;--fs:${fs.toFixed(1)}px;--avail:${Math.floor(avail)}px">${rib}<span class="tw"><span class="t">${t}</span></span>${star}<span class="k">${esc(b.kind)}</span></a></div>`;
-    };
+    // ---- 新书台：最新上架的两本，加一本你读到一半的（没有就再放一本新书） ----
+    function talker(b, main) {
+      if (reading(b)) return `<div class="talker reading"><b>你读到一半</b><div class="bar"><i style="width:${Math.round(b.done / b.total * 100)}%"></i></div>
+        <p>已读 ${b.done} / ${b.total} 页<br><a href="${esc(b.href)}">接着读 →</a></p></div>`;
+      return `<div class="talker"><b>${main ? "店长推荐 · 新上架" : "新上架"}</b><p>${esc(b.pitch)}</p>${main ? `<small>${esc(b.kind)} · ${esc(b.title)}</small>` : ""}</div>`;
+    }
+    function drawTable() {
+      const n = books.length, newest = [books[n - 1], books[n - 2]];
+      const rd = books.filter(reading).sort((x, y) => y.done / y.total - x.done / x.total)[0];
+      const third = rd && !newest.includes(rd) ? rd : books[n - 3];
+      const fig = (b, cls, extra = "") => `<figure class="feat ${cls}"><a href="${esc(b.href)}" data-i="${b.i}" aria-label="${esc(b.full)}">${cover(b)}</a>${extra}${talker(b, cls === "main")}</figure>`;
+      table.innerHTML = fig(newest[1], "side left", '<div class="stack" aria-hidden="true"><i></i><i></i><i></i></div>') + fig(newest[0], "main") + fig(third, "side right");
+    }
 
+    // ---- 分格书柜：每格一类，左右翻 ----
     const tiers = [...new Set([...ORDER.filter((s) => books.some((b) => b.shelf === s)), ...books.map((b) => b.shelf)])];
-    const mq = matchMedia("(max-width: 600px)");
-    function render() {
-      last = -1;
+    const arrow = (dir) => `<button type="button" class="arw ${dir}" aria-label="${dir === "prev" ? "往左翻" : "往右翻"}"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${dir === "prev" ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"}"/></svg></button>`;
+    function drawCase() {
       kase.innerHTML = tiers.map((s) => {
         const list = books.filter((b) => b.shelf === s);
-        return `<div class="tier" role="group" aria-label="${esc(s)}"><div class="lead"><div class="divider"><span class="lab">${esc(s)}<small><span class="tcy">${list.length}</span>本</small></span></div>${spine(list[0], mq.matches)}</div>${list.slice(1).map((b) => spine(b, mq.matches)).join("")}</div>`;
+        return `<section class="tier" aria-label="${esc(s)}"><div class="rail"><h2 class="plate">${esc(s)}<small>${list.length} 本</small></h2></div>
+          <div class="cell">${arrow("prev")}<div class="track">${list.map((b) => `<a class="bk" href="${esc(b.href)}" data-i="${b.i}" aria-label="${esc(b.full)}">
+            <span class="fr">${reading(b) ? '<i class="ribbon"></i>' : ""}${cover(b)}</span>
+            <span class="tag"><span>${esc(b.title)}</span>${reading(b) ? `<i><b style="width:${Math.round(b.done / b.total * 100)}%"></b></i>` : ""}</span></a>`).join("")}</div>${arrow("next")}</div></section>`;
       }).join("");
-      kase.innerHTML = `<div class="shelfrow">${kase.innerHTML}</div>`;
-      fitted = false; fit();
-      filter();
+      kase.querySelectorAll(".track").forEach((t) => t.addEventListener("scroll", () => edges(t), { passive: true }));
     }
-    let fitted = false;
-    function fit() {
-      if (fitted || root.dataset.view !== "shelf") return;
-      fitted = true;
-      const k = mq.matches ? .82 : 1, cs = getComputedStyle(shelf);
-      const maxH = parseFloat(cs.getPropertyValue("--row")) - parseFloat(cs.getPropertyValue("--plank")) - 20;
-      kase.querySelectorAll(".book").forEach((a) => {
-        const t = a.querySelector(".t"), w0 = parseFloat(a.style.getPropertyValue("--w"));
-        let avail = parseFloat(a.style.getPropertyValue("--avail"));
-        const set = (fs) => a.style.setProperty("--fs", fs + "px");
-        // 先量一行排下的长度：放得下（字号不小于 15）就排一行；中文书名先把书加高一些，还不够才折成两三行
-        t.style.maxInlineSize = "none"; t.style.whiteSpace = "nowrap"; set(20 * k);
-        const L = t.offsetHeight, thr = 15 * k;
-        let one = Math.min(20 * k, 20 * k * avail / L, w0 - 18);
-        if (one < 18 * k && a.classList.contains("cjk")) {
-          const grow = Math.min(maxH - a.offsetHeight, L * 18 / 20 - avail);
-          if (grow > 0) {
-            avail += grow;
-            a.style.setProperty("--h", a.offsetHeight + grow + "px"); a.style.setProperty("--avail", avail + "px");
-            one = Math.min(20 * k, 20 * k * avail / L, w0 - 18);
-          }
-        }
-        t.style.maxInlineSize = "";
-        let fs;
-        if (one >= 15 * k) set(fs = one);
-        else {
-          t.style.whiteSpace = ""; set(fs = 17 * k);
-          // 用文字实际占的范围量：一个长单词放不下时会伸出盒子，scrollHeight 量不出来
-          const r = document.createRange(); r.selectNodeContents(t);
-          while ((r.getBoundingClientRect().height > avail + 1 || t.offsetWidth > 3.6 * fs) && fs > 11) set(fs -= .5);
-        }
-        if (t.offsetWidth > w0 - 16) a.style.setProperty("--w", Math.ceil(t.offsetWidth + 16) + "px");
-      });
+    // 到头的一边：箭头变灰、不淡出；一格放得下就不显示箭头
+    function edges(t) {
+      const max = t.scrollWidth - t.clientWidth, x = t.scrollLeft, cell = t.parentElement;
+      const [prev, next] = cell.querySelectorAll(".arw");
+      prev.hidden = next.hidden = max < 4;
+      prev.disabled = x < 4; next.disabled = x > max - 4;
+      t.dataset.edge = [x < 4 && "start", x > max - 4 && "end"].filter(Boolean).join(" ");
     }
-    const reading = books.filter((b) => b.done && b.done < b.total).length, finished = books.filter((b) => b.total && b.done >= b.total).length;
-    const idle = () => {
-      const n = books.filter((b) => !b.el.hidden).length;
-      if (find.value.trim() && n) { cap.innerHTML = `<div class="ct">找到 ${n} 本</div><div class="cs">点书脊看简介；清空搜索框回到整个书架。</div>`; return; }
-      const bits = [`${books.length} 本书，分成 ${tiers.length} 类，金色隔板上写着类别。`];
-      if (reading) bits.push(`露出红书签的 ${reading} 本是读到一半的。`);
-      if (finished) bits.push(`带金星的 ${finished} 本已经读完。`);
-      const tip = matchMedia("(hover: hover)").matches ? "把鼠标停在书脊上看书名，点一下抽出来看简介" : "点一下书脊，抽出来看简介";
-      cap.innerHTML = `<div class="ct">${tip}</div><div class="cs">${bits.join("")}</div>`;
-    };
-    const show = (b) => {
-      const prog = b.done ? `<b>已读 ${b.done} / ${b.total}</b>　` : "";
-      cap.innerHTML = `<div class="ct">${esc(b.full)}${b.author ? `<small>${esc(b.author)}</small>` : ""}</div><div class="cs">${prog}${esc(b.kicker)}</div>`;
-    };
-    kase.addEventListener("pointerover", (e) => { const a = e.target.closest(".book"); if (a) show(books[a.dataset.i]); });
-    kase.addEventListener("pointerleave", () => { if (!kase.contains(document.activeElement)) idle(); });
-    kase.addEventListener("focusin", (e) => { const a = e.target.closest(".book"); if (a) show(books[a.dataset.i]); });
-
-    // 点书脊：抽出来看简介。按住 Ctrl / ⌘ / Shift 或中键点，照常打开链接
-    let out = null;
+    const allEdges = () => kase.querySelectorAll(".track").forEach(edges);
     kase.addEventListener("click", (e) => {
-      const a = e.target.closest(".book");
+      const btn = e.target.closest(".arw");
+      if (!btn) return;
+      const t = btn.parentElement.querySelector(".track");
+      t.scrollBy({ left: (btn.classList.contains("prev") ? -1 : 1) * Math.max(160, t.clientWidth - 260) });
+    });
+    kase.addEventListener("load", (e) => { if (e.target.tagName === "IMG") edges(e.target.closest(".track")); }, true);
+    addEventListener("resize", allEdges);
+
+    // ---- 点封面：抽出来看简介。按住 Ctrl / ⌘ / Shift 或中键点，照常打开链接 ----
+    let out = null;
+    shelf.addEventListener("click", (e) => {
+      const a = e.target.closest("a[data-i]");
       if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return;
       e.preventDefault();
-      const b = books[a.dataset.i], s = a.style, card = b.el.cloneNode(true);
+      const b = books[a.dataset.i], card = b.el.cloneNode(true);
       card.removeAttribute("hidden");
       card.querySelector("h2").id = "pull-title";
       const go = card.querySelector(".foot .go");
       if (go) go.replaceWith(Object.assign(document.createElement("a"), { className: "go", href: b.href, textContent: go.textContent }));
-      dlg.innerHTML = `<div class="in"><a class="cover${a.classList.contains("light") ? " light" : ""}" href="${esc(b.href)}" tabindex="-1" aria-hidden="true"
-        style="--c:${s.getPropertyValue("--c")};--ink:${s.getPropertyValue("--ink")};--foil:${a.classList.contains("light") ? "#7a5a22" : "#d9b768"}">
-        <div class="ct">${esc(b.title)}</div><div><div class="ca">${esc(b.author)}</div><div class="ck">${esc(b.kind)}</div></div></a>
-        <button class="x" type="button" aria-label="放回书架">×</button></div>`;
+      dlg.innerHTML = `<div class="in"><a class="cover" href="${esc(b.href)}" tabindex="-1" aria-hidden="true">${cover(b)}</a><button class="x" type="button" aria-label="放回去">×</button></div>`;
       dlg.querySelector(".in").append(card);
       dlg.querySelector(".x").onclick = () => dlg.close();
       out = a; a.classList.add("out");
@@ -734,20 +721,25 @@
     dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
     dlg.addEventListener("close", () => { out?.classList.remove("out"); out?.focus(); out = null; });
 
-    // 找书：两种视图都按它筛
+    // ---- 找书：两种视图都按它筛。搜索时收起新书台，只看书柜里找到的 ----
     function filter() {
       const terms = find.value.toLowerCase().split(/\s+/).filter(Boolean);
       let n = 0;
-      books.forEach((b, i) => {
+      books.forEach((b) => {
         const ok = terms.every((t) => b.hay.includes(t));
         n += ok; b.el.hidden = !ok;
-        const slot = kase.querySelector(`.book[data-i="${i}"]`)?.parentElement;
-        if (slot) slot.hidden = !ok;
+        const bk = kase.querySelector(`.bk[data-i="${b.i}"]`);
+        if (bk) bk.hidden = !ok;
       });
-      kase.querySelectorAll(".tier").forEach((t) => { t.hidden = !t.querySelector(".slot:not([hidden])"); });
+      kase.querySelectorAll(".tier").forEach((t) => { t.hidden = !t.querySelector(".bk:not([hidden])"); });
+      stage.hidden = terms.length > 0;
+      kase.style.borderRadius = terms.length ? "8px 8px 4px 4px" : "";
       none.hidden = n > 0;
       shelf.style.visibility = n ? "" : "hidden";
-      idle();
+      status.hidden = !terms.length || !n;
+      status.textContent = `找到 ${n} 本。点封面看简介，清空搜索框回到整个书店。`;
+      allEdges();
+      kase.querySelectorAll(".track").forEach((t) => { t.scrollLeft = 0; });
     }
     find.addEventListener("input", filter);
     find.addEventListener("keydown", (e) => { if (e.key === "Escape" && find.value) { find.value = ""; filter(); } });
@@ -755,18 +747,18 @@
       if (e.key === "/" && !e.ctrlKey && !e.metaKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && !dlg.open) { e.preventDefault(); find.focus(); }
     });
 
-    // 书架 / 卡片切换，记在本机
+    // ---- 书架 / 卡片切换，记在本机 ----
     const btns = document.querySelectorAll(".views button");
     const setView = (v, save) => {
       root.dataset.view = v;
       btns.forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v));
       if (save) try { localStorage.setItem("tut-view", v); } catch (e) {}
-      fit();
+      allEdges();
     };
     btns.forEach((b) => b.addEventListener("click", () => setView(b.dataset.v, true)));
+    drawTable(); drawCase();
     setView(root.dataset.view || "shelf");
-    mq.addEventListener("change", render);
-    render();
+    filter();
   })();
 </script>
 <script>
