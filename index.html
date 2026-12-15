@@ -109,7 +109,7 @@
     --wood-hi: #b07d50; --wood: #8a5a35; --wood-lo: #5e3b20; --back: #2e1f14; --brass-hi: #f1d897; --brass: #c79f52; --brass-lo: #8a6a2c;
     margin: 18px 0 0;
   }
-  .caption { min-height: 60px; margin: 0 0 14px; padding: 0 4px; }
+  .caption { position: sticky; top: 0; z-index: 3; min-height: 60px; margin: 0 0 14px; padding: 8px 4px 6px; background: var(--bg); }   /* 看下面几层时，书名说明不滚出屏幕 */
   .caption .ct { font-size: 19px; font-weight: 700; line-height: 1.4; }
   .caption .ct small { font-size: 14px; font-weight: 400; color: var(--muted); margin-left: 8px; }
   .caption .cs { font-size: 14.5px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
@@ -226,11 +226,13 @@
     .pull .in { grid-template-columns: 1fr; }
     .cover { min-height: 0; padding: 24px 22px 20px 30px; }
     .cover .ct { font-size: 22px; }
-    .pull .tut { max-height: 56vh; padding: 20px 20px 22px; }
+    .pull .in { max-height: calc(100dvh - 40px); overflow: auto; }
+    .pull .tut { max-height: none; overflow: visible; padding: 20px 20px 22px; }
   }
   @media (prefers-color-scheme: dark) {
     .shelf { --wood-hi: #8f633d; --wood: #6c4527; --wood-lo: #432913; --back: #1c130c; --brass-hi: #e3c682; --brass: #b38c43; }
     .pull::backdrop { background: rgba(0,0,0,.65); }
+    .pull .tut .foot .go { color: #16171a; }
   }
   @media (prefers-reduced-motion: reduce) {
     .book { transition: none; }
@@ -682,7 +684,9 @@
         if (one >= 15 * k) set(fs = one);
         else {
           t.style.whiteSpace = ""; set(fs = 17 * k);
-          while ((t.scrollHeight > avail + 1 || t.offsetWidth > 3.6 * fs) && fs > 11) set(fs -= .5);
+          // 用文字实际占的范围量：一个长单词放不下时会伸出盒子，scrollHeight 量不出来
+          const r = document.createRange(); r.selectNodeContents(t);
+          while ((r.getBoundingClientRect().height > avail + 1 || t.offsetWidth > 3.6 * fs) && fs > 11) set(fs -= .5);
         }
         if (t.offsetWidth > w0 - 16) a.style.setProperty("--w", Math.ceil(t.offsetWidth + 16) + "px");
       });
@@ -724,7 +728,8 @@
       dlg.querySelector(".x").onclick = () => dlg.close();
       out = a; a.classList.add("out");
       dlg.showModal();
-      dlg.querySelector(".foot .go")?.focus();
+      dlg.querySelector(".foot .go")?.focus({ preventScroll: true });
+      dlg.querySelector(".in").scrollTop = card.scrollTop = 0;
     });
     dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
     dlg.addEventListener("close", () => { out?.classList.remove("out"); out?.focus(); out = null; });
