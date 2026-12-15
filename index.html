@@ -5,6 +5,10 @@
 <title>图解教程</title>
 <meta name="description" content="交互式图解教程：机制图解、可单步执行的模拟器、先预测再验证的练习和动手实验。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Cpath d='M9 22V10h6a4 4 0 010 8h-6M17 18l6 4' stroke='%23fff' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+  // 首页显示成书架还是卡片：这个设置只记在本机（键名不带同步前缀，不上传）。先在这里定，免得页面闪一下。
+  try { document.documentElement.dataset.view = localStorage.getItem("tut-view") === "cards" ? "cards" : "shelf"; } catch (e) { document.documentElement.dataset.view = "shelf"; }
+</script>
 <style>
   /* 配色与 OSTEP 图解（/ostep/assets/style.css）一致 */
   :root {
@@ -79,6 +83,159 @@
 
   footer { max-width: 920px; margin: 0 auto; padding: 24px 20px 40px; font-size: 13px; color: var(--muted); text-align: center; }
   footer a { color: var(--muted); }
+  /* ===== 书架视图：书脊由下面的 .tut 卡片生成（脚本在页尾），卡片仍是唯一的书单 ===== */
+  .toolbar, .shelf { display: none; }
+  html[data-view] .toolbar { display: flex; }
+  html[data-view="shelf"] .shelf { display: block; }
+  html[data-view="shelf"] .list { display: none; }
+  .tut[hidden], .slot[hidden], .tier[hidden] { display: none; }
+
+  .toolbar { flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 36px 0 0; }
+  .views { display: inline-flex; padding: 3px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--border); }
+  .views button { font: inherit; font-size: 15px; padding: 5px 18px; border: 0; border-radius: 99px; background: none; color: var(--muted); cursor: pointer; }
+  .views button[aria-pressed="true"] { background: var(--surface); color: var(--fg); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .find { flex: 1; min-width: 240px; display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 99px; padding: 0 6px 0 16px; }
+  .find:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .find svg { flex: none; color: var(--faint); }
+  .find input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 8px 0; border: 0; background: none; color: var(--fg); outline: none; }
+  .find input::-webkit-search-cancel-button { cursor: pointer; }
+  .find kbd { font: 12px/1 var(--font); color: var(--faint); border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px; margin-right: 6px; }
+  .find:focus-within kbd { display: none; }
+  .none { margin: 28px 0 0; font-size: 16px; color: var(--muted); }
+
+  /* 木头：胡桃木书柜，背板暗、隔板亮，浅色和深色模式下都一样（它是一件家具） */
+  .shelf {
+    --row: 300px; --plank: 20px;
+    --wood-hi: #b07d50; --wood: #8a5a35; --wood-lo: #5e3b20; --back: #2e1f14; --brass-hi: #f1d897; --brass: #c79f52; --brass-lo: #8a6a2c;
+    margin: 18px 0 0;
+  }
+  .caption { min-height: 60px; margin: 0 0 14px; padding: 0 4px; }
+  .caption .ct { font-size: 19px; font-weight: 700; line-height: 1.4; }
+  .caption .ct small { font-size: 14px; font-weight: 400; color: var(--muted); margin-left: 8px; }
+  .caption .cs { font-size: 14.5px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+  .caption .cs b { color: var(--ok); font-weight: 600; }
+
+  .case {
+    position: relative; padding: 0 18px 22px; border-radius: 8px 8px 4px 4px;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 7px, rgba(0,0,0,.05) 7px 9px, transparent 9px 15px),
+      linear-gradient(90deg, var(--wood-lo), var(--wood) 3%, var(--wood-hi) 12%, var(--wood) 40%, var(--wood-hi) 75%, var(--wood) 92%, var(--wood-lo));
+    box-shadow: 0 2px 0 var(--wood-lo), 0 40px 50px -30px rgba(40,20,5,.55), 0 10px 18px -10px rgba(40,20,5,.35);
+  }
+  .case::before { /* 顶上的檐板 */
+    content: ""; display: block; height: 22px; margin: 0 -26px 18px; border-radius: 6px 6px 2px 2px;
+    background: linear-gradient(180deg, var(--wood-hi), var(--wood) 55%, var(--wood-lo));
+    box-shadow: 0 3px 4px rgba(0,0,0,.35);
+  }
+  .tier { display: contents; }
+  .lead { display: flex; }   /* 隔板和这一类的第一本书不分开，免得隔板落在上一层的末尾 */
+  /* 分类隔板：比书高一截，竖写类别和本数 */
+  .divider { height: var(--row); padding: 0 4px var(--plank) 6px; display: flex; align-items: flex-end; }
+  .divider .lab {
+    writing-mode: vertical-rl; display: flex; justify-content: space-between; align-items: center;
+    height: calc(var(--row) - var(--plank) - 16px); width: 38px; padding: 16px 0 14px; border-radius: 5px 5px 0 0;
+    font: 700 17px/1 var(--font); letter-spacing: .22em; color: #3a2a10; text-shadow: 0 1px 0 rgba(255,255,255,.45);
+    background: linear-gradient(90deg, var(--brass-lo), var(--brass) 18%, var(--brass-hi) 45%, var(--brass) 75%, var(--brass-lo));
+    box-shadow: inset 0 0 0 1px rgba(90,60,10,.55), 3px 0 4px rgba(0,0,0,.45);
+  }
+  .divider small { font-size: 13px; font-weight: 600; letter-spacing: .05em; color: #5a4317; }
+  .divider .tcy { text-combine-upright: all; }
+  .shelfrow {
+    display: flex; flex-wrap: wrap; align-content: flex-start; padding: 0 10px; border-radius: 2px;
+    background:
+      /* 隔板：上沿高光、正面、下沿 */
+      linear-gradient(180deg, transparent calc(var(--row) - var(--plank)), var(--wood-hi) calc(var(--row) - var(--plank)), #c08d5e calc(var(--row) - var(--plank) + 2px), var(--wood) calc(var(--row) - var(--plank) + 5px), var(--wood-lo) calc(var(--row) - 1px), #3a2412 var(--row)) 0 0 / 100% var(--row) repeat-y,
+      /* 书在隔板上的投影 */
+      linear-gradient(180deg, transparent calc(var(--row) - var(--plank) - 26px), rgba(0,0,0,.45) calc(var(--row) - var(--plank))) 0 0 / 100% var(--row) repeat-y,
+      repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 2px, transparent 2px 11px),
+      var(--back);
+    box-shadow: inset 0 14px 22px -10px rgba(0,0,0,.75), inset 10px 0 16px -10px rgba(0,0,0,.6), inset -10px 0 16px -10px rgba(0,0,0,.6);
+  }
+  .slot { height: var(--row); padding: 0 1px var(--plank); display: flex; align-items: flex-end; }
+
+  .book {
+    --foil: #d9b768;
+    position: relative; display: flex; flex-direction: column; align-items: center;
+    width: var(--w); height: var(--h); color: var(--ink); text-decoration: none; border-radius: 3px 3px 2px 2px;
+    background-color: var(--c);
+    background-image:
+      linear-gradient(90deg, rgba(0,0,0,.38), rgba(255,255,255,.16) 16%, rgba(255,255,255,.06) 34%, rgba(0,0,0,.04) 62%, rgba(0,0,0,.34)),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.28), inset 0 2px 0 rgba(255,255,255,.14), 2px 0 3px rgba(0,0,0,.35);
+    transition: transform .22s cubic-bezier(.2,.8,.3,1.2), box-shadow .22s;
+  }
+  .book.light { --foil: #7a5a22; }
+  .book:hover { text-decoration: none; transform: translateY(-10px); box-shadow: inset 0 0 0 1px rgba(0,0,0,.28), inset 0 2px 0 rgba(255,255,255,.14), 3px 6px 10px rgba(0,0,0,.45); }
+  .book:focus-visible { outline: 3px solid #ffd479; outline-offset: 3px; transform: translateY(-10px); }
+  .book.out { transform: translateY(-18px) rotate(-1.5deg); }
+  /* 烫金的线：三种书脊做法轮着用 */
+  .book::before, .book::after { content: ""; position: absolute; left: 0; right: 0; pointer-events: none; }
+  .book.v0::before { top: 12px; height: 7px; border-top: 2px solid var(--foil); border-bottom: 1px solid var(--foil); opacity: .85; }
+  .book.v0::after { bottom: 12px; height: 7px; border-top: 1px solid var(--foil); border-bottom: 2px solid var(--foil); opacity: .85; }
+  .book.v1::before { top: 0; height: 26px; background: rgba(0,0,0,.28); border-bottom: 2px solid var(--foil); border-radius: 3px 3px 0 0; }
+  .book.v1::after { bottom: 0; height: 18px; background: rgba(0,0,0,.28); border-top: 2px solid var(--foil); }
+  .book.v2::before { top: 10px; bottom: 10px; left: 5px; right: 5px; border: 1px solid var(--foil); border-radius: 2px; opacity: .7; }
+  .book .tw { flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px 0 6px; min-height: 0; }
+  .book .t {
+    writing-mode: vertical-rl; text-orientation: mixed; max-inline-size: var(--avail); text-wrap: balance;
+    font: 600 var(--fs)/1.12 Georgia, "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", "KaiTi", serif; letter-spacing: .04em;
+    text-shadow: 0 1px 0 rgba(0,0,0,.25);
+  }
+  .book.light .t { text-shadow: 0 1px 0 rgba(255,255,255,.3); }
+  .book .t .tcy { text-combine-upright: all; }
+  .book.cjk .t { letter-spacing: 0; }
+  .book .k { font-size: 12px; line-height: 1; letter-spacing: .1em; padding: 0 0 30px; color: var(--foil); font-weight: 600; filter: brightness(1.15); }
+  .book.light .k { filter: none; }
+  .book .star { flex: none; width: 18px; height: 18px; margin: 0 0 8px; background: var(--foil); clip-path: polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%); filter: brightness(1.2); }
+  .book .ribbon { /* 读到一半：书签带从书顶露出来 */
+    position: absolute; top: -13px; right: 24%; width: 9px; height: 17px; background: linear-gradient(90deg, #8f1d17, #c8352b 50%, #8f1d17);
+    clip-path: polygon(0 0, 50% 30%, 100% 0, 100% 100%, 0 100%);
+  }
+
+  /* 抽出来的书 */
+  .pull { padding: 0; border: 0; background: none; max-width: min(760px, calc(100vw - 24px)); width: 100%; overflow: visible; color: var(--fg); }
+  .pull::backdrop { background: rgba(25,15,8,.55); backdrop-filter: blur(2px); }
+  .pull[open] { animation: pull-in .28s cubic-bezier(.2,.8,.3,1); }
+  @keyframes pull-in { from { opacity: 0; transform: translateY(24px) scale(.97); } }
+  .pull .in { position: relative; display: grid; grid-template-columns: 220px 1fr; background: var(--surface); border-radius: 6px 12px 12px 6px; box-shadow: 0 24px 60px rgba(0,0,0,.45); overflow: hidden; }
+  .cover {
+    position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: 30px 22px 24px 32px; color: var(--ink); text-decoration: none;
+    background-color: var(--c);
+    background-image: linear-gradient(90deg, rgba(0,0,0,.35), rgba(0,0,0,.08) 9%, rgba(255,255,255,.1) 11%, transparent 14%), repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px);
+  }
+  .cover:hover { text-decoration: none; }
+  .cover::before { content: ""; position: absolute; inset: 12px 12px 12px 22px; border: 1px solid var(--foil); opacity: .7; pointer-events: none; }
+  .cover .ct { font: 700 25px/1.3 Georgia, "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", "KaiTi", serif; overflow-wrap: anywhere; }
+  .cover .ca { font-size: 14px; line-height: 1.5; opacity: .85; }
+  .cover .ck { font-size: 13px; letter-spacing: .1em; color: var(--foil); filter: brightness(1.15); }
+  .cover.light .ck { filter: none; }
+  .pull .tut { border: 0; border-radius: 0; box-shadow: none; padding: 26px 28px 24px; max-height: min(78vh, 640px); overflow: auto; }
+  .pull .tut h2 { padding-right: 36px; }
+  .pull .tut h2 a::after { display: none; }
+  .pull .tut .foot .go { font-size: 16px; padding: 7px 18px; border-radius: 99px; background: var(--tc, var(--accent)); color: #fff; }
+  .pull .tut .foot .go:hover { text-decoration: none; filter: brightness(1.08); }
+  .pull .x { position: absolute; top: 12px; right: 12px; z-index: 2; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--surface-2); color: var(--fg); font-size: 22px; line-height: 1; cursor: pointer; }
+  .pull .x:hover { background: var(--border); }
+
+  @media (max-width: 600px) {
+    .shelf { --row: 252px; --plank: 16px; }
+    .case { padding: 0 10px 16px; }
+    .case::before { margin: 0 -16px 12px; }
+    .case::before { margin: 0 -16px; }
+    .shelfrow { padding: 0 4px; }
+    .pull .in { grid-template-columns: 1fr; }
+    .cover { min-height: 0; padding: 24px 22px 20px 30px; }
+    .cover .ct { font-size: 22px; }
+    .pull .tut { max-height: 56vh; padding: 20px 20px 22px; }
+  }
+  @media (prefers-color-scheme: dark) {
+    .shelf { --wood-hi: #8f633d; --wood: #6c4527; --wood-lo: #432913; --back: #1c130c; --brass-hi: #e3c682; --brass: #b38c43; }
+    .pull::backdrop { background: rgba(0,0,0,.65); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .book { transition: none; }
+    .pull[open] { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -88,10 +245,30 @@
     <p>把难啃的经典教材拆成图解、可以单步执行的模拟器和动手实验，先预测、再验证，边玩边学。</p>
   </header>
 
+  <div class="toolbar">
+    <div class="views" role="group" aria-label="显示方式">
+      <button type="button" data-v="shelf">书架</button>
+      <button type="button" data-v="cards">卡片</button>
+    </div>
+    <label class="find">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input type="search" id="find" placeholder="找书：书名、作者或话题，比如 经济、Sowell、小说" aria-label="找书" autocomplete="off">
+      <kbd>/</kbd>
+    </label>
+  </div>
+
+  <section class="shelf" id="shelf" aria-label="书架">
+    <div class="caption" id="caption"></div>
+    <div class="case" id="case"></div>
+  </section>
+  <p class="none" id="none" hidden>没有找到。换个词试试，书名、作者、话题都能搜，中英文都行。</p>
+  <dialog class="pull" id="pull" aria-labelledby="pull-title"></dialog>
+
   <!-- 新增教程：复制一个 .tut 块，改链接、文字和主题色（--tc: var(--t1..t4)）。
+       data-shelf="分类" 决定它在书架的哪一层（层的顺序见页尾书架脚本的 ORDER，新名字会自动加一层）。
        data-progress="前缀:总数" 可选：教程在本站 localStorage 里用 "前缀+编号" = true 记录学完的单元，首页据此显示进度。 -->
   <section class="list" aria-label="全部教程">
-    <article class="tut" style="--tc: var(--t1)" data-progress="ostep-done-:40">
+    <article class="tut" data-shelf="计算机与工程" style="--tc: var(--t1)" data-progress="ostep-done-:40">
       <div class="kicker">操作系统</div>
       <h2><a href="/ostep/">OSTEP 图解</a></h2>
       <div class="en">Operating Systems: Three Easy Pieces</div>
@@ -100,7 +277,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已学完 <b></b> 章</span></div>
       <div class="foot"><span class="go">开始学习 →</span><a class="src" href="https://github.com/shakespark/ostep-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t2)" data-progress="aposd-done-:22">
+    <article class="tut" data-shelf="计算机与工程" style="--tc: var(--t2)" data-progress="aposd-done-:22">
       <div class="kicker">软件设计</div>
       <h2><a href="/aposd/">APOSD 精读</a></h2>
       <div class="en">A Philosophy of Software Design</div>
@@ -109,7 +286,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 章</span></div>
       <div class="foot"><span class="go">开始学习 →</span><a class="src" href="https://github.com/shakespark/aposd-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t3)" data-progress="ggs-done-:23">
+    <article class="tut" data-shelf="科学与历史" style="--tc: var(--t3)" data-progress="ggs-done-:23">
       <div class="kicker">社科伴读</div>
       <h2><a href="/ggs/">枪炮、病菌与钢铁 · 伴读</a></h2>
       <div class="en">Guns, Germs, and Steel</div>
@@ -118,7 +295,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/ggs-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t4)" data-progress="fr-done-:25">
+    <article class="tut" data-shelf="科学与历史" style="--tc: var(--t4)" data-progress="fr-done-:25">
       <div class="kicker">英文伴读</div>
       <h2><a href="/feynman/">费曼的彩虹 · 英文伴读</a></h2>
       <div class="en">Feynman's Rainbow</div>
@@ -127,7 +304,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/feynmans-rainbow-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t1)" data-progress="hw-done-:8">
+    <article class="tut" data-shelf="科学与历史" style="--tc: var(--t1)" data-progress="hw-done-:8">
       <div class="kicker">英文伴读</div>
       <h2><a href="/hwgtn/">我们如何走到今天 · 英文伴读</a></h2>
       <div class="en">How We Got to Now</div>
@@ -136,7 +313,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/hwgtn-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t2)" data-progress="po-done-:23">
+    <article class="tut" data-shelf="文学与传记" style="--tc: var(--t2)" data-progress="po-done-:23">
       <div class="kicker">英文伴读</div>
       <h2><a href="/odyssey/">A Personal Odyssey · 英文伴读</a></h2>
       <div class="en">A Personal Odyssey — Thomas Sowell</div>
@@ -145,7 +322,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/odyssey-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t3)" data-progress="ds-done-:19">
+    <article class="tut" data-shelf="文学与传记" style="--tc: var(--t3)" data-progress="ds-done-:19">
       <div class="kicker">英文伴读 · 小说</div>
       <h2><a href="/summer/">盛夏之门 · 英文伴读</a></h2>
       <div class="en">The Door into Summer — Robert A. Heinlein</div>
@@ -154,7 +331,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/summer-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t4)" data-progress="ml-done-:19">
+    <article class="tut" data-shelf="文学与传记" style="--tc: var(--t4)" data-progress="ml-done-:19">
       <div class="kicker">英文伴读 · 书信集</div>
       <h2><a href="/letters/">A Man of Letters · 英文伴读</a></h2>
       <div class="en">A Man of Letters — Thomas Sowell</div>
@@ -163,7 +340,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/letters-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t1)" data-progress="cm-done-:14">
+    <article class="tut" data-shelf="经济与商业" style="--tc: var(--t1)" data-progress="cm-done-:14">
       <div class="kicker">英文伴读 · 商业史</div>
       <h2><a href="/cmc/">Creating Modern Capitalism · 英文伴读</a></h2>
       <div class="en">Creating Modern Capitalism — Thomas K. McCraw 主编</div>
@@ -172,7 +349,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/cmc-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t2)" data-progress="fc-done-:11">
+    <article class="tut" data-shelf="经济与商业" style="--tc: var(--t2)" data-progress="fc-done-:11">
       <div class="kicker">导读 · 英文原版与译本对照</div>
       <h2><a href="/ftc/">Free to Choose · 导读</a></h2>
       <div class="en">Free to Choose — Milton and Rose Friedman（张琦译《自由选择》）</div>
@@ -181,7 +358,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/ftc-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t3)" data-progress="dd-done-:15">
+    <article class="tut" data-shelf="计算机与工程" style="--tc: var(--t3)" data-progress="dd-done-:15">
       <div class="kicker">导读 · 技术书</div>
       <h2><a href="/ddia/">DDIA 第二版 · 导读</a></h2>
       <div class="en">Designing Data-Intensive Applications, 2nd Edition — Martin Kleppmann and Chris Riccomini</div>
@@ -190,7 +367,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/ddia-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t1)" data-progress="sp-done-:17">
+    <article class="tut" data-shelf="计算机与工程" style="--tc: var(--t1)" data-progress="sp-done-:17">
       <div class="kicker">导读 · 技术书，偏重应用</div>
       <h2><a href="/sysperf/">Systems Performance · 导读</a></h2>
       <div class="en">Systems Performance: Enterprise and the Cloud, 2nd Edition — Brendan Gregg（译本《性能之巅》第 2 版，节号一致）</div>
@@ -199,7 +376,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/sysperf-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t4)" data-progress="pm-done-:24">
+    <article class="tut" data-shelf="文学与传记" style="--tc: var(--t4)" data-progress="pm-done-:24">
       <div class="kicker">导读 · 随笔集，中文译本为主</div>
       <h2><a href="/paris/">Paris to the Moon · 导读</a></h2>
       <div class="en">Paris to the Moon: A Family in France — Adam Gopnik（以中文译本为主读，英文电子书辅助）</div>
@@ -208,7 +385,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/paris" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t1)" data-progress="al-done-:27">
+    <article class="tut" data-shelf="文学与传记" style="--tc: var(--t1)" data-progress="al-done-:27">
       <div class="kicker">导读 · 小说，英文原版（Kindle）</div>
       <h2><a href="/algernon/">Flowers for Algernon · 导读</a></h2>
       <div class="en">Flowers for Algernon — Daniel Keyes, 1966（附作者回忆录 Algernon, Charlie, and I）</div>
@@ -217,7 +394,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/algernon" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t2)" data-progress="bt-done-:20">
+    <article class="tut" data-shelf="思想与社会" style="--tc: var(--t2)" data-progress="bt-done-:20">
       <div class="kicker">导读 · 随笔式的哲学书，英文原版（Kindle）</div>
       <h2><a href="/borrowed/">On Borrowed Time · 导读</a></h2>
       <div class="en">On Borrowed Time: The Art and Economy of Living with Deadlines — Harald Weinrich（Steven Rendall 英译，2008）</div>
@@ -226,7 +403,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/borrowed" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t3)" data-progress="up-done-:12">
+    <article class="tut" data-shelf="文学与传记" style="--tc: var(--t3)" data-progress="up-done-:12">
       <div class="kicker">导读 · 经济学家的自传，英文原版（Kindle）</div>
       <h2><a href="/projects/">Up from the Projects · 导读</a></h2>
       <div class="en">Up from the Projects: An Autobiography — Walter E. Williams（2010）</div>
@@ -235,7 +412,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/projects" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t1)" data-progress="dw-done-:9">
+    <article class="tut" data-shelf="思想与社会" style="--tc: var(--t1)" data-progress="dw-done-:9">
       <div class="kicker">导读 · 精神分析随笔，英文原版（Kindle）</div>
       <h2><a href="/worms/">Darwin's Worms · 导读</a></h2>
       <div class="en">Darwin's Worms: On Life Stories and Death Stories — Adam Phillips, 1999</div>
@@ -244,7 +421,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/worms" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t2)" data-progress="sg-done-:22">
+    <article class="tut" data-shelf="科学与历史" style="--tc: var(--t2)" data-progress="sg-done-:22">
       <div class="kicker">导读 · 进化生物学科普，英文原版（Kindle）对照中译本</div>
       <h2><a href="/selfish/">The Selfish Gene · 导读</a></h2>
       <div class="en">The Selfish Gene, 30th Anniversary edition — Richard Dawkins, 1976 / 1989 / 2006</div>
@@ -253,7 +430,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/selfish" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t3)" data-progress="wn-done-:28">
+    <article class="tut" data-shelf="经济与商业" style="--tc: var(--t3)" data-progress="wn-done-:28">
       <div class="kicker">导读 · 经济学经典，杨敬年中译本对照英文原文</div>
       <h2><a href="/wealth/">国富论 · 导读</a></h2>
       <div class="en">An Inquiry into the Nature and Causes of the Wealth of Nations — Adam Smith, 1776（Cannan 1904 年版）</div>
@@ -262,7 +439,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/wealth" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t1)" data-progress="uc-done-:20">
+    <article class="tut" data-shelf="经济与商业" style="--tc: var(--t1)" data-progress="uc-done-:20">
       <div class="kicker">导读 · 商业和政策里的随机试验，英文原版（Kindle）</div>
       <h2><a href="/uncontrolled/">Uncontrolled · 导读</a></h2>
       <div class="en">Uncontrolled: The Surprising Payoff of Trial-and-Error for Business, Politics, and Society — Jim Manzi, 2012</div>
@@ -271,7 +448,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/uncontrolled" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t2)" data-progress="im-done-:18">
+    <article class="tut" data-shelf="思想与社会" style="--tc: var(--t2)" data-progress="im-done-:18">
       <div class="kicker">导读 · 即兴戏剧的经典，对着中译本《即兴》读</div>
       <h2><a href="/impro/">Impro · 导读</a></h2>
       <div class="en">Impro: Improvisation and the Theatre — Keith Johnstone, 1979</div>
@@ -280,7 +457,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/impro" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t3)" data-progress="mm-done-:11">
+    <article class="tut" data-shelf="经济与商业" style="--tc: var(--t3)" data-progress="mm-done-:11">
       <div class="kicker">导读 · 带人的经理怎么当，英文纸书对着繁体译本读</div>
       <h2><a href="/manager/">The Making of a Manager · 导读</a></h2>
       <div class="en">The Making of a Manager: What to Do When Everyone Looks to You — Julie Zhuo, 2019</div>
@@ -289,7 +466,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/manager" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t1)" data-progress="fb-done-:20">
+    <article class="tut" data-shelf="经济与商业" style="--tc: var(--t1)" data-progress="fb-done-:20">
       <div class="kicker">导读 · 把运气错当成本事，对着繁体译本《隨機騙局》读</div>
       <h2><a href="/fooled/">Fooled by Randomness · 导读</a></h2>
       <div class="en">Fooled by Randomness: The Hidden Role of Chance in Life and in the Markets — Nassim Nicholas Taleb, 2004（增订第二版）</div>
@@ -298,7 +475,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/fooled" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t2)" data-progress="ts-done-:15">
+    <article class="tut" data-shelf="科学与历史" style="--tc: var(--t2)" data-progress="ts-done-:15">
       <div class="kicker">导读 · 存量、流量和反馈回路，对着中译本《系统之美》读</div>
       <h2><a href="/systems/">Thinking in Systems · 导读</a></h2>
       <div class="en">Thinking in Systems: A Primer — Donella H. Meadows, 2008（Diana Wright 编；初稿 1993）</div>
@@ -307,7 +484,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/systems" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t2)" data-progress="rp-done-:50">
+    <article class="tut" data-shelf="思想与社会" style="--tc: var(--t2)" data-progress="rp-done-:50">
       <div class="kicker">全文对照 · 导读 · 站上直接读英中对照全文，全书十卷</div>
       <h2><a href="/republic/">理想国 · 对照导读</a></h2>
       <div class="en">Plato, Republic — Paul Shorey 英译（Loeb，1930 / 1935），本站中文新译</div>
@@ -316,7 +493,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/republic" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t3)" data-progress="eg-done-:10">
+    <article class="tut" data-shelf="计算机与工程" style="--tc: var(--t3)" data-progress="eg-done-:10">
       <div class="kicker">英文伴读 · 导读 · 从杠杆、蒸汽机到电网、芯片和风险</div>
       <h2><a href="/eng/">工程 · 导读</a></h2>
       <div class="en">Engineering: A Very Short Introduction — David Blockley, Oxford University Press, 2012</div>
@@ -325,7 +502,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/eng" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t4)" data-progress="ec-done-:14">
+    <article class="tut" data-shelf="经济与商业" style="--tc: var(--t4)" data-progress="ec-done-:14">
       <div class="kicker">英文伴读 · 中译本对照 · 从信任、市场到自然和投票</div>
       <h2><a href="/econ/">大众经济学 · 导读</a></h2>
       <div class="en">Economics: A Very Short Introduction — Partha Dasgupta, Oxford University Press, 2007</div>
@@ -334,7 +511,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/econ" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t1)" data-progress="xt-done-:16">
+    <article class="tut" data-shelf="思想与社会" style="--tc: var(--t1)" data-progress="xt-done-:16">
       <div class="kicker">中文经典 · 读懂概念和主线 · 从熟人社会、差序格局到长老统治</div>
       <h2><a href="/xiangtu/">乡土中国 · 导读</a></h2>
       <div class="en">费孝通《乡土中国》，1948 年上海观察社初版；读北京大学出版社「未名社科」电子版</div>
@@ -343,7 +520,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/xiangtu" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t2)" data-progress="ac-done-:13">
+    <article class="tut" data-shelf="思想与社会" style="--tc: var(--t2)" data-progress="ac-done-:13">
       <div class="kicker">中文原著 · 读懂概念、人和作品、主线 · 从两难结构、集体无意识到空筐结构</div>
       <h2><a href="/artcreate/">艺术创造学 · 导读</a></h2>
       <div class="en">余秋雨《艺术创造学》，1987 年初版名《艺术创造工程》；读长江文艺出版社 2013 年电子版</div>
@@ -352,7 +529,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/artcreate" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t3)" data-progress="ll-done-:31">
+    <article class="tut" data-shelf="思想与社会" style="--tc: var(--t3)" data-progress="ll-done-:31">
       <div class="kicker">英文伴读 · 中译本对照 · 从家庭、巫术、民主到饥荒和生育</div>
       <h2><a href="/lily/">给莉莉的信 · 导读</a></h2>
       <div class="en">Letters to Lily: On How the World Works — Alan Macfarlane, Profile Books, 2005</div>
@@ -361,7 +538,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/lily" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t1)" data-progress="si-done-:12">
+    <article class="tut" data-shelf="思想与社会" style="--tc: var(--t1)" data-progress="si-done-:12">
       <div class="kicker">英文伴读 · 人和原典、证据体检、能拿来用 · 从德尔斐箴言、斯多葛、老子到坚毅和正念</div>
       <h2><a href="/selfimp/">自我提升的艺术 · 导读</a></h2>
       <div class="en">The Art of Self-Improvement: Ten Timeless Truths — Anna Katharina Schaffner, Yale University Press, 2021</div>
@@ -370,7 +547,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/selfimp" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" style="--tc: var(--t2)" data-progress="th-done-:19">
+    <article class="tut" data-shelf="文学与传记" style="--tc: var(--t2)" data-progress="th-done-:19">
       <div class="kicker">英文伴读 · 倒着走的时间线、伏笔和回声、舒灵译本删改</div>
       <h2><a href="/hour13/">第13个小时 · 英文伴读</a></h2>
       <div class="en">The 13th Hour: A Thriller — Richard Doetsch, Atria Books, 2009</div>
@@ -410,12 +587,182 @@
         if (v === "true" || v === "1") done++;
       }
     } catch (e) { return; }
+    el.dataset.done = done;                        // 书架视图读它画书签
     if (!done) return;
     const p = el.querySelector(".progress");
     p.querySelector("b").textContent = `${done} / ${total}`;
     p.querySelector(".fill").style.width = `${Math.min(100, (done / total) * 100)}%`;
     p.hidden = false;
   });
+</script>
+<script>
+  // 书架：从上面的 .tut 卡片生成书脊，按 data-shelf 分层（没写的放进「其他」层）。新增一本书只要照旧复制卡片、写上 data-shelf。
+  (() => {
+    const ORDER = ["计算机与工程", "科学与历史", "经济与商业", "思想与社会", "文学与传记"];
+    // 布面颜色：[底色, 是否浅色]。浅色的书脊用深色字
+    const CLOTH = [["#6e1f24"], ["#1e3354"], ["#24503a"], ["#c8a66a", 1], ["#1f5e63"], ["#4d2c5c"], ["#8a4325"], ["#2f3136"], ["#e6dbc0", 1],
+                   ["#3e5672"], ["#7d2846"], ["#4c5a2a"], ["#c39a2e", 1], ["#192338"], ["#9a4a1c"], ["#5f7a6a"]];
+    const root = document.documentElement, shelf = document.getElementById("shelf"), kase = document.getElementById("case"),
+          cap = document.getElementById("caption"), dlg = document.getElementById("pull"), find = document.getElementById("find"), none = document.getElementById("none");
+    const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; };
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+    const books = [...document.querySelectorAll(".list .tut")].map((el) => {
+      const a = el.querySelector("h2 a"), full = a.textContent.trim();
+      let [title, kind = ""] = full.split(" · ");
+      const m = !kind && title.match(/^(.+?)\s+(图解|精读)$/);
+      if (m) [, title, kind] = m;
+      kind = kind.replace("英文伴读", "伴读").replace("对照导读", "对照");
+      const en = el.querySelector(".en")?.textContent.trim() || "";
+      const author = (en.split(" — ")[1] || "").split(/[,，（(]/)[0].replace(/\s*主编$/, "").trim();
+      const [, total] = (el.dataset.progress || ":0").split(":");
+      return { el, href: a.getAttribute("href"), full, title, kind, en, author, shelf: el.dataset.shelf || "其他",
+               kicker: el.querySelector(".kicker")?.textContent.trim() || "", total: +total || 0, done: +el.dataset.done || 0,
+               hay: (el.textContent + " " + a.getAttribute("href")).toLowerCase() };
+    });
+
+    // 书名的视觉长度：汉字 1，西文字母约 0.6，空格 0.35
+    const vlen = (s) => [...s].reduce((n, c) => n + (c === " " ? .35 : /[⺀-￿]/.test(c) ? 1 : .62), 0);
+    let last = -1;
+    const spine = (b, small) => {
+      const h0 = hash(b.href), k = small ? .82 : 1;
+      let ci = h0 % CLOTH.length;
+      if (ci === last || (CLOTH[ci][1] && CLOTH[last]?.[1])) ci = (ci + 5) % CLOTH.length;
+      last = ci;
+      const [c, light] = CLOTH[ci];
+      const h = Math.round((214 + (h0 >> 8) % 48) * k);
+      let w = Math.round((52 + Math.min(18, b.total * .45)) * k);
+      const avail = h - (b.total && b.done >= b.total ? 114 : 88) * k, len = vlen(b.title);   // 读完的书底下要留出金星的位置
+      let cols = 1, fs;
+      for (; cols <= 3; cols++) { fs = Math.min(20 * k, cols * avail / len, cols === 1 ? w - 18 : 99); if (fs >= (cols === 1 ? 15 : 13) * k) break; }
+      cols = Math.min(cols, 3);
+      w = Math.max(w, Math.ceil(cols * fs * 1.16 + 18));
+      const t = /[一-鿿]/.test(b.title) ? esc(b.title).replace(/\d{1,2}/g, '<span class="tcy">$&</span>') : esc(b.title);
+      const rib = b.done && b.done < b.total ? '<i class="ribbon"></i>' : "", star = b.total && b.done >= b.total ? '<i class="star"></i>' : "";
+      return `<div class="slot"><a class="book v${(h0 >> 4) % 3}${light ? " light" : ""}${/[\u4e00-\u9fff]/.test(b.title) ? " cjk" : ""}" href="${esc(b.href)}" aria-label="${esc(b.full)}" data-i="${books.indexOf(b)}"
+        style="--c:${c};--ink:${light ? "#2a1d10" : "#f3e6c4"};--w:${w}px;--h:${h}px;--fs:${fs.toFixed(1)}px;--avail:${Math.floor(avail)}px">${rib}<span class="tw"><span class="t">${t}</span></span>${star}<span class="k">${esc(b.kind)}</span></a></div>`;
+    };
+
+    const tiers = [...new Set([...ORDER.filter((s) => books.some((b) => b.shelf === s)), ...books.map((b) => b.shelf)])];
+    const mq = matchMedia("(max-width: 600px)");
+    function render() {
+      last = -1;
+      kase.innerHTML = tiers.map((s) => {
+        const list = books.filter((b) => b.shelf === s);
+        return `<div class="tier" role="group" aria-label="${esc(s)}"><div class="lead"><div class="divider"><span class="lab">${esc(s)}<small><span class="tcy">${list.length}</span>本</small></span></div>${spine(list[0], mq.matches)}</div>${list.slice(1).map((b) => spine(b, mq.matches)).join("")}</div>`;
+      }).join("");
+      kase.innerHTML = `<div class="shelfrow">${kase.innerHTML}</div>`;
+      fitted = false; fit();
+      filter();
+    }
+    let fitted = false;
+    function fit() {
+      if (fitted || root.dataset.view !== "shelf") return;
+      fitted = true;
+      const k = mq.matches ? .82 : 1, cs = getComputedStyle(shelf);
+      const maxH = parseFloat(cs.getPropertyValue("--row")) - parseFloat(cs.getPropertyValue("--plank")) - 20;
+      kase.querySelectorAll(".book").forEach((a) => {
+        const t = a.querySelector(".t"), w0 = parseFloat(a.style.getPropertyValue("--w"));
+        let avail = parseFloat(a.style.getPropertyValue("--avail"));
+        const set = (fs) => a.style.setProperty("--fs", fs + "px");
+        // 先量一行排下的长度：放得下（字号不小于 15）就排一行；中文书名先把书加高一些，还不够才折成两三行
+        t.style.maxInlineSize = "none"; t.style.whiteSpace = "nowrap"; set(20 * k);
+        const L = t.offsetHeight, thr = 15 * k;
+        let one = Math.min(20 * k, 20 * k * avail / L, w0 - 18);
+        if (one < 18 * k && a.classList.contains("cjk")) {
+          const grow = Math.min(maxH - a.offsetHeight, L * 18 / 20 - avail);
+          if (grow > 0) {
+            avail += grow;
+            a.style.setProperty("--h", a.offsetHeight + grow + "px"); a.style.setProperty("--avail", avail + "px");
+            one = Math.min(20 * k, 20 * k * avail / L, w0 - 18);
+          }
+        }
+        t.style.maxInlineSize = "";
+        let fs;
+        if (one >= 15 * k) set(fs = one);
+        else {
+          t.style.whiteSpace = ""; set(fs = 17 * k);
+          while ((t.scrollHeight > avail + 1 || t.offsetWidth > 3.6 * fs) && fs > 11) set(fs -= .5);
+        }
+        if (t.offsetWidth > w0 - 16) a.style.setProperty("--w", Math.ceil(t.offsetWidth + 16) + "px");
+      });
+    }
+    const reading = books.filter((b) => b.done && b.done < b.total).length, finished = books.filter((b) => b.total && b.done >= b.total).length;
+    const idle = () => {
+      const n = books.filter((b) => !b.el.hidden).length;
+      if (find.value.trim() && n) { cap.innerHTML = `<div class="ct">找到 ${n} 本</div><div class="cs">点书脊看简介；清空搜索框回到整个书架。</div>`; return; }
+      const bits = [`${books.length} 本书，分成 ${tiers.length} 类，金色隔板上写着类别。`];
+      if (reading) bits.push(`露出红书签的 ${reading} 本是读到一半的。`);
+      if (finished) bits.push(`带金星的 ${finished} 本已经读完。`);
+      const tip = matchMedia("(hover: hover)").matches ? "把鼠标停在书脊上看书名，点一下抽出来看简介" : "点一下书脊，抽出来看简介";
+      cap.innerHTML = `<div class="ct">${tip}</div><div class="cs">${bits.join("")}</div>`;
+    };
+    const show = (b) => {
+      const prog = b.done ? `<b>已读 ${b.done} / ${b.total}</b>　` : "";
+      cap.innerHTML = `<div class="ct">${esc(b.full)}${b.author ? `<small>${esc(b.author)}</small>` : ""}</div><div class="cs">${prog}${esc(b.kicker)}</div>`;
+    };
+    kase.addEventListener("pointerover", (e) => { const a = e.target.closest(".book"); if (a) show(books[a.dataset.i]); });
+    kase.addEventListener("pointerleave", () => { if (!kase.contains(document.activeElement)) idle(); });
+    kase.addEventListener("focusin", (e) => { const a = e.target.closest(".book"); if (a) show(books[a.dataset.i]); });
+
+    // 点书脊：抽出来看简介。按住 Ctrl / ⌘ / Shift 或中键点，照常打开链接
+    let out = null;
+    kase.addEventListener("click", (e) => {
+      const a = e.target.closest(".book");
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return;
+      e.preventDefault();
+      const b = books[a.dataset.i], s = a.style, card = b.el.cloneNode(true);
+      card.removeAttribute("hidden");
+      card.querySelector("h2").id = "pull-title";
+      const go = card.querySelector(".foot .go");
+      if (go) go.replaceWith(Object.assign(document.createElement("a"), { className: "go", href: b.href, textContent: go.textContent }));
+      dlg.innerHTML = `<div class="in"><a class="cover${a.classList.contains("light") ? " light" : ""}" href="${esc(b.href)}" tabindex="-1" aria-hidden="true"
+        style="--c:${s.getPropertyValue("--c")};--ink:${s.getPropertyValue("--ink")};--foil:${a.classList.contains("light") ? "#7a5a22" : "#d9b768"}">
+        <div class="ct">${esc(b.title)}</div><div><div class="ca">${esc(b.author)}</div><div class="ck">${esc(b.kind)}</div></div></a>
+        <button class="x" type="button" aria-label="放回书架">×</button></div>`;
+      dlg.querySelector(".in").append(card);
+      dlg.querySelector(".x").onclick = () => dlg.close();
+      out = a; a.classList.add("out");
+      dlg.showModal();
+      dlg.querySelector(".foot .go")?.focus();
+    });
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener("close", () => { out?.classList.remove("out"); out?.focus(); out = null; });
+
+    // 找书：两种视图都按它筛
+    function filter() {
+      const terms = find.value.toLowerCase().split(/\s+/).filter(Boolean);
+      let n = 0;
+      books.forEach((b, i) => {
+        const ok = terms.every((t) => b.hay.includes(t));
+        n += ok; b.el.hidden = !ok;
+        const slot = kase.querySelector(`.book[data-i="${i}"]`)?.parentElement;
+        if (slot) slot.hidden = !ok;
+      });
+      kase.querySelectorAll(".tier").forEach((t) => { t.hidden = !t.querySelector(".slot:not([hidden])"); });
+      none.hidden = n > 0;
+      shelf.style.visibility = n ? "" : "hidden";
+      idle();
+    }
+    find.addEventListener("input", filter);
+    find.addEventListener("keydown", (e) => { if (e.key === "Escape" && find.value) { find.value = ""; filter(); } });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && !e.ctrlKey && !e.metaKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && !dlg.open) { e.preventDefault(); find.focus(); }
+    });
+
+    // 书架 / 卡片切换，记在本机
+    const btns = document.querySelectorAll(".views button");
+    const setView = (v, save) => {
+      root.dataset.view = v;
+      btns.forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v));
+      if (save) try { localStorage.setItem("tut-view", v); } catch (e) {}
+      fit();
+    };
+    btns.forEach((b) => b.addEventListener("click", () => setView(b.dataset.v, true)));
+    setView(root.dataset.view || "shelf");
+    mq.addEventListener("change", render);
+    render();
+  })();
 </script>
 <script>
   // 词本：数一下几本伴读里记下了多少条、现在有多少条到期（复习进度在 home-srs-<词条的键> 里，见 words.html）
