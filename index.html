@@ -737,7 +737,7 @@
       none.hidden = n > 0;
       shelf.style.visibility = n ? "" : "hidden";
       status.hidden = !terms.length || !n;
-      status.textContent = `找到 ${n} 本。点封面看简介，清空搜索框回到整个书店。`;
+      status.textContent = `找到 ${n} 本。清空搜索框看全部。`;
       allEdges();
       kase.querySelectorAll(".track").forEach((t) => { t.scrollLeft = 0; });
     }
