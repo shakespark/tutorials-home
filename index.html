@@ -588,6 +588,15 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/basecon" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
+    <article class="tut" data-shelf="思想与社会" data-pitch="有钱人为什么要让人看见自己在浪费？「炫耀性消费」就出自这本 1899 年的书。" style="--tc: var(--t4)" data-progress="lc-done-:22">
+      <div class="kicker">中译本对照 · 读懂概念和主线 · 从银匙、草坪到学袍</div>
+      <h2><a href="/leisure/">有闲阶级论 · 导读</a></h2>
+      <div class="en">The Theory of the Leisure Class — Thorstein Veblen, 1899；读凌复华、彭婧珞译本（上海译文 2019）</div>
+      <p class="desc">礼服为什么要让人干不了活？手工的歪扭为什么比机器的平整值钱？凡勃伦说，因为浪费是给别人看的证据。这本一百多年前的书一本正经地挖苦有钱人，也留下了「炫耀性消费」这个词。每页先用中文讲清概念，补上镀金时代的背景，整段放凡勃伦的原话配译文；书里过时的人种学和「未开化时代」单独点出来，免得被带歪；再看哪些说法今天有数据撑着。两个先猜再跑的模拟器；逐段挑出译本会让人读歪的地方。</p>
+      <ul class="tags"><li>21 页＋开读之前</li><li>全书最短读法</li><li>2 个模拟器</li><li>56 个概念</li><li>403 条英文词条</li><li>58 段原典</li><li>282 条译本勘误</li><li>52 张今天怎么看</li><li>53 块看法与评论</li></ul>
+      <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
+      <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/leisure" target="_blank" rel="noopener">GitHub ↗</a></div>
+    </article>
   </section>
 
   <section class="sync words" id="words" aria-label="我的词本">
@@ -777,7 +786,7 @@
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (!/^(fr|hw|po|ds|ml|cm|fc|dd|sp|pm|al|bt|up|dw|sg|uc|mm|fb|ts|eg|ec|ll|si|th)-star-/.test(k)) continue;
+        if (!/^(fr|hw|po|ds|ml|cm|fc|dd|sp|pm|al|bt|up|dw|sg|uc|mm|fb|ts|eg|ec|ll|si|th|lc)-star-/.test(k)) continue;
         n++;
         let s = null; try { s = JSON.parse(localStorage.getItem("home-srs-" + k)); } catch (e) {}
         if (!s || s.d <= Date.now()) due++;
