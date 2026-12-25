@@ -127,6 +127,9 @@
   .feat { position: relative; margin: 0; display: flex; flex-direction: column; align-items: center; }
   .feat > a { display: block; line-height: 0; }
   .feat img, .feat .made { display: block; border-radius: 1px 4px 4px 1px; box-shadow: 0 30px 40px rgba(0,0,0,.65), 0 0 0 1px rgba(0,0,0,.2); }
+  .feat img, .pull .cover img { height: auto; }  /* 按卡片上 data-cover 的宽高先占位，封面到了不顶页面 */
+  .feat img:not([width]) { aspect-ratio: auto 2 / 3; }
+  .bk img { width: auto; height: auto; }
   .feat.main img, .feat.main .made { width: 240px; }
   .feat.main .made { height: 360px; }
   .feat.side img, .feat.side .made { width: 160px; }
@@ -300,7 +303,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已学完 <b></b> 章</span></div>
       <div class="foot"><span class="go">开始学习 →</span><a class="src" href="https://github.com/shakespark/ostep-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="计算机与工程" style="--tc: var(--t2)" data-progress="aposd-done-:22">
+    <article class="tut" data-shelf="计算机与工程" data-cover="300x375" style="--tc: var(--t2)" data-progress="aposd-done-:22">
       <div class="kicker">软件设计</div>
       <h2><a href="/aposd/">APOSD 精读</a></h2>
       <div class="en">A Philosophy of Software Design</div>
@@ -309,7 +312,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 章</span></div>
       <div class="foot"><span class="go">开始学习 →</span><a class="src" href="https://github.com/shakespark/aposd-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="科学与历史" style="--tc: var(--t3)" data-progress="ggs-done-:23">
+    <article class="tut" data-shelf="科学与历史" data-cover="298x450" style="--tc: var(--t3)" data-progress="ggs-done-:23">
       <div class="kicker">社科伴读</div>
       <h2><a href="/ggs/">枪炮、病菌与钢铁 · 伴读</a></h2>
       <div class="en">Guns, Germs, and Steel</div>
@@ -318,7 +321,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/ggs-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="科学与历史" style="--tc: var(--t4)" data-progress="fr-done-:25">
+    <article class="tut" data-shelf="科学与历史" data-cover="300x401" style="--tc: var(--t4)" data-progress="fr-done-:25">
       <div class="kicker">英文伴读</div>
       <h2><a href="/feynman/">费曼的彩虹 · 英文伴读</a></h2>
       <div class="en">Feynman's Rainbow</div>
@@ -327,7 +330,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/feynmans-rainbow-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="科学与历史" style="--tc: var(--t1)" data-progress="hw-done-:8">
+    <article class="tut" data-shelf="科学与历史" data-cover="298x450" style="--tc: var(--t1)" data-progress="hw-done-:8">
       <div class="kicker">英文伴读</div>
       <h2><a href="/hwgtn/">我们如何走到今天 · 英文伴读</a></h2>
       <div class="en">How We Got to Now</div>
@@ -336,7 +339,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/hwgtn-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="文学与传记" style="--tc: var(--t2)" data-progress="po-done-:23">
+    <article class="tut" data-shelf="文学与传记" data-cover="300x400" style="--tc: var(--t2)" data-progress="po-done-:23">
       <div class="kicker">英文伴读</div>
       <h2><a href="/odyssey/">A Personal Odyssey · 英文伴读</a></h2>
       <div class="en">A Personal Odyssey — Thomas Sowell</div>
@@ -345,7 +348,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/odyssey-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="文学与传记" style="--tc: var(--t3)" data-progress="ds-done-:19">
+    <article class="tut" data-shelf="文学与传记" data-cover="300x397" style="--tc: var(--t3)" data-progress="ds-done-:19">
       <div class="kicker">英文伴读 · 小说</div>
       <h2><a href="/summer/">盛夏之门 · 英文伴读</a></h2>
       <div class="en">The Door into Summer — Robert A. Heinlein</div>
@@ -354,7 +357,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/summer-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="文学与传记" style="--tc: var(--t4)" data-progress="ml-done-:19">
+    <article class="tut" data-shelf="文学与传记" data-cover="292x450" style="--tc: var(--t4)" data-progress="ml-done-:19">
       <div class="kicker">英文伴读 · 书信集</div>
       <h2><a href="/letters/">A Man of Letters · 英文伴读</a></h2>
       <div class="en">A Man of Letters — Thomas Sowell</div>
@@ -363,7 +366,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/letters-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="经济与商业" style="--tc: var(--t1)" data-progress="cm-done-:14">
+    <article class="tut" data-shelf="经济与商业" data-cover="300x369" style="--tc: var(--t1)" data-progress="cm-done-:14">
       <div class="kicker">英文伴读 · 商业史</div>
       <h2><a href="/cmc/">Creating Modern Capitalism · 英文伴读</a></h2>
       <div class="en">Creating Modern Capitalism — Thomas K. McCraw 主编</div>
@@ -372,7 +375,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/cmc-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="经济与商业" style="--tc: var(--t2)" data-progress="fc-done-:11">
+    <article class="tut" data-shelf="经济与商业" data-cover="289x450" style="--tc: var(--t2)" data-progress="fc-done-:11">
       <div class="kicker">导读 · 英文原版与译本对照</div>
       <h2><a href="/ftc/">Free to Choose · 导读</a></h2>
       <div class="en">Free to Choose — Milton and Rose Friedman（张琦译《自由选择》）</div>
@@ -381,7 +384,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/ftc-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="计算机与工程" style="--tc: var(--t3)" data-progress="dd-done-:15">
+    <article class="tut" data-shelf="计算机与工程" data-cover="300x393" style="--tc: var(--t3)" data-progress="dd-done-:15">
       <div class="kicker">导读 · 技术书</div>
       <h2><a href="/ddia/">DDIA 第二版 · 导读</a></h2>
       <div class="en">Designing Data-Intensive Applications, 2nd Edition — Martin Kleppmann and Chris Riccomini</div>
@@ -390,7 +393,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/ddia-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="计算机与工程" style="--tc: var(--t1)" data-progress="sp-done-:17">
+    <article class="tut" data-shelf="计算机与工程" data-cover="300x390" style="--tc: var(--t1)" data-progress="sp-done-:17">
       <div class="kicker">导读 · 技术书，偏重应用</div>
       <h2><a href="/sysperf/">Systems Performance · 导读</a></h2>
       <div class="en">Systems Performance: Enterprise and the Cloud, 2nd Edition — Brendan Gregg（译本《性能之巅》第 2 版，节号一致）</div>
@@ -399,7 +402,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/sysperf-illustrated" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="文学与传记" style="--tc: var(--t4)" data-progress="pm-done-:24">
+    <article class="tut" data-shelf="文学与传记" data-cover="291x450" style="--tc: var(--t4)" data-progress="pm-done-:24">
       <div class="kicker">导读 · 随笔集，中文译本为主</div>
       <h2><a href="/paris/">Paris to the Moon · 导读</a></h2>
       <div class="en">Paris to the Moon: A Family in France — Adam Gopnik（以中文译本为主读，英文电子书辅助）</div>
@@ -408,7 +411,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/paris" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="文学与传记" style="--tc: var(--t1)" data-progress="al-done-:27">
+    <article class="tut" data-shelf="文学与传记" data-cover="277x400" style="--tc: var(--t1)" data-progress="al-done-:27">
       <div class="kicker">导读 · 小说，英文原版（Kindle）</div>
       <h2><a href="/algernon/">Flowers for Algernon · 导读</a></h2>
       <div class="en">Flowers for Algernon — Daniel Keyes, 1966（附作者回忆录 Algernon, Charlie, and I）</div>
@@ -417,7 +420,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/algernon" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="思想与社会" style="--tc: var(--t2)" data-progress="bt-done-:20">
+    <article class="tut" data-shelf="思想与社会" data-cover="300x450" style="--tc: var(--t2)" data-progress="bt-done-:20">
       <div class="kicker">导读 · 随笔式的哲学书，英文原版（Kindle）</div>
       <h2><a href="/borrowed/">On Borrowed Time · 导读</a></h2>
       <div class="en">On Borrowed Time: The Art and Economy of Living with Deadlines — Harald Weinrich（Steven Rendall 英译，2008）</div>
@@ -426,7 +429,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/borrowed" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="文学与传记" style="--tc: var(--t3)" data-progress="up-done-:12">
+    <article class="tut" data-shelf="文学与传记" data-cover="300x450" style="--tc: var(--t3)" data-progress="up-done-:12">
       <div class="kicker">导读 · 经济学家的自传，英文原版（Kindle）</div>
       <h2><a href="/projects/">Up from the Projects · 导读</a></h2>
       <div class="en">Up from the Projects: An Autobiography — Walter E. Williams（2010）</div>
@@ -435,7 +438,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/projects" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="思想与社会" style="--tc: var(--t1)" data-progress="dw-done-:9">
+    <article class="tut" data-shelf="思想与社会" data-cover="300x400" style="--tc: var(--t1)" data-progress="dw-done-:9">
       <div class="kicker">导读 · 精神分析随笔，英文原版（Kindle）</div>
       <h2><a href="/worms/">Darwin's Worms · 导读</a></h2>
       <div class="en">Darwin's Worms: On Life Stories and Death Stories — Adam Phillips, 1999</div>
@@ -444,7 +447,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/worms" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="科学与历史" style="--tc: var(--t2)" data-progress="sg-done-:22">
+    <article class="tut" data-shelf="科学与历史" data-cover="300x400" style="--tc: var(--t2)" data-progress="sg-done-:22">
       <div class="kicker">导读 · 进化生物学科普，英文原版（Kindle）对照中译本</div>
       <h2><a href="/selfish/">The Selfish Gene · 导读</a></h2>
       <div class="en">The Selfish Gene, 30th Anniversary edition — Richard Dawkins, 1976 / 1989 / 2006</div>
@@ -453,7 +456,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/selfish" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="经济与商业" style="--tc: var(--t3)" data-progress="wn-done-:28">
+    <article class="tut" data-shelf="经济与商业" data-cover="300x424" style="--tc: var(--t3)" data-progress="wn-done-:28">
       <div class="kicker">导读 · 经济学经典，杨敬年中译本对照英文原文</div>
       <h2><a href="/wealth/">国富论 · 导读</a></h2>
       <div class="en">An Inquiry into the Nature and Causes of the Wealth of Nations — Adam Smith, 1776（Cannan 1904 年版）</div>
@@ -462,7 +465,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/wealth" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="经济与商业" style="--tc: var(--t1)" data-progress="uc-done-:20">
+    <article class="tut" data-shelf="经济与商业" data-cover="295x450" style="--tc: var(--t1)" data-progress="uc-done-:20">
       <div class="kicker">导读 · 商业和政策里的随机试验，英文原版（Kindle）</div>
       <h2><a href="/uncontrolled/">Uncontrolled · 导读</a></h2>
       <div class="en">Uncontrolled: The Surprising Payoff of Trial-and-Error for Business, Politics, and Society — Jim Manzi, 2012</div>
@@ -471,7 +474,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/uncontrolled" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="思想与社会" style="--tc: var(--t2)" data-progress="im-done-:18">
+    <article class="tut" data-shelf="思想与社会" data-cover="279x450" style="--tc: var(--t2)" data-progress="im-done-:18">
       <div class="kicker">导读 · 即兴戏剧的经典，对着中译本《即兴》读</div>
       <h2><a href="/impro/">Impro · 导读</a></h2>
       <div class="en">Impro: Improvisation and the Theatre — Keith Johnstone, 1979</div>
@@ -480,7 +483,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/impro" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="经济与商业" style="--tc: var(--t3)" data-progress="mm-done-:11">
+    <article class="tut" data-shelf="经济与商业" data-cover="300x450" style="--tc: var(--t3)" data-progress="mm-done-:11">
       <div class="kicker">导读 · 带人的经理怎么当，英文纸书对着繁体译本读</div>
       <h2><a href="/manager/">The Making of a Manager · 导读</a></h2>
       <div class="en">The Making of a Manager: What to Do When Everyone Looks to You — Julie Zhuo, 2019</div>
@@ -489,7 +492,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/manager" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="经济与商业" style="--tc: var(--t1)" data-progress="fb-done-:20">
+    <article class="tut" data-shelf="经济与商业" data-cover="276x450" style="--tc: var(--t1)" data-progress="fb-done-:20">
       <div class="kicker">导读 · 把运气错当成本事，对着繁体译本《隨機騙局》读</div>
       <h2><a href="/fooled/">Fooled by Randomness · 导读</a></h2>
       <div class="en">Fooled by Randomness: The Hidden Role of Chance in Life and in the Markets — Nassim Nicholas Taleb, 2004（增订第二版）</div>
@@ -498,7 +501,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/fooled" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="科学与历史" style="--tc: var(--t2)" data-progress="ts-done-:15">
+    <article class="tut" data-shelf="科学与历史" data-cover="300x400" style="--tc: var(--t2)" data-progress="ts-done-:15">
       <div class="kicker">导读 · 存量、流量和反馈回路，对着中译本《系统之美》读</div>
       <h2><a href="/systems/">Thinking in Systems · 导读</a></h2>
       <div class="en">Thinking in Systems: A Primer — Donella H. Meadows, 2008（Diana Wright 编；初稿 1993）</div>
@@ -516,7 +519,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/republic" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="计算机与工程" style="--tc: var(--t3)" data-progress="eg-done-:10">
+    <article class="tut" data-shelf="计算机与工程" data-cover="285x450" style="--tc: var(--t3)" data-progress="eg-done-:10">
       <div class="kicker">英文伴读 · 导读 · 从杠杆、蒸汽机到电网、芯片和风险</div>
       <h2><a href="/eng/">工程 · 导读</a></h2>
       <div class="en">Engineering: A Very Short Introduction — David Blockley, Oxford University Press, 2012</div>
@@ -525,7 +528,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/eng" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="经济与商业" style="--tc: var(--t4)" data-progress="ec-done-:14">
+    <article class="tut" data-shelf="经济与商业" data-cover="285x450" style="--tc: var(--t4)" data-progress="ec-done-:14">
       <div class="kicker">英文伴读 · 中译本对照 · 从信任、市场到自然和投票</div>
       <h2><a href="/econ/">大众经济学 · 导读</a></h2>
       <div class="en">Economics: A Very Short Introduction — Partha Dasgupta, Oxford University Press, 2007</div>
@@ -534,7 +537,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/econ" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="思想与社会" data-pitch="中国乡下的社会是怎么搭起来的？费孝通的十四篇短文。" style="--tc: var(--t1)" data-progress="xt-done-:16">
+    <article class="tut" data-shelf="思想与社会" data-pitch="中国乡下的社会是怎么搭起来的？费孝通的十四篇短文。" data-cover="300x400" style="--tc: var(--t1)" data-progress="xt-done-:16">
       <div class="kicker">中文经典 · 读懂概念和主线 · 从熟人社会、差序格局到长老统治</div>
       <h2><a href="/xiangtu/">乡土中国 · 导读</a></h2>
       <div class="en">费孝通《乡土中国》，1948 年上海观察社初版；读北京大学出版社「未名社科」电子版</div>
@@ -543,7 +546,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/xiangtu" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="思想与社会" data-pitch="伟大的作品为什么伟大？余秋雨在上戏讲课的教材。" style="--tc: var(--t2)" data-progress="ac-done-:13">
+    <article class="tut" data-shelf="思想与社会" data-pitch="伟大的作品为什么伟大？余秋雨在上戏讲课的教材。" data-cover="300x400" style="--tc: var(--t2)" data-progress="ac-done-:13">
       <div class="kicker">中文原著 · 读懂概念、人和作品、主线 · 从两难结构、集体无意识到空筐结构</div>
       <h2><a href="/artcreate/">艺术创造学 · 导读</a></h2>
       <div class="en">余秋雨《艺术创造学》，1987 年初版名《艺术创造工程》；读长江文艺出版社 2013 年电子版</div>
@@ -552,7 +555,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/artcreate" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="思想与社会" data-pitch="剑桥人类学家写给外孙女的三十封信，每封回答一个大问题。" style="--tc: var(--t3)" data-progress="ll-done-:31">
+    <article class="tut" data-shelf="思想与社会" data-pitch="剑桥人类学家写给外孙女的三十封信，每封回答一个大问题。" data-cover="300x400" style="--tc: var(--t3)" data-progress="ll-done-:31">
       <div class="kicker">英文伴读 · 中译本对照 · 从家庭、巫术、民主到饥荒和生育</div>
       <h2><a href="/lily/">给莉莉的信 · 导读</a></h2>
       <div class="en">Letters to Lily: On How the World Works — Alan Macfarlane, Profile Books, 2005</div>
@@ -561,7 +564,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/lily" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="思想与社会" data-pitch="两千多年的「怎样变好」归成十个主题，每章挑一两个能试的练习。" style="--tc: var(--t1)" data-progress="si-done-:12">
+    <article class="tut" data-shelf="思想与社会" data-pitch="两千多年的「怎样变好」归成十个主题，每章挑一两个能试的练习。" data-cover="300x450" style="--tc: var(--t1)" data-progress="si-done-:12">
       <div class="kicker">英文伴读 · 人和原典、证据体检、能拿来用 · 从德尔斐箴言、斯多葛、老子到坚毅和正念</div>
       <h2><a href="/selfimp/">自我提升的艺术 · 导读</a></h2>
       <div class="en">The Art of Self-Improvement: Ten Timeless Truths — Anna Katharina Schaffner, Yale University Press, 2021</div>
@@ -570,7 +573,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/selfimp" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="文学与传记" data-pitch="妻子被杀那晚，他拿到一块金表：每到整点倒退两小时，章号跟着倒数。" style="--tc: var(--t2)" data-progress="th-done-:19">
+    <article class="tut" data-shelf="文学与传记" data-pitch="妻子被杀那晚，他拿到一块金表：每到整点倒退两小时，章号跟着倒数。" data-cover="289x450" style="--tc: var(--t2)" data-progress="th-done-:19">
       <div class="kicker">英文伴读 · 倒着走的时间线、伏笔和回声、舒灵译本删改</div>
       <h2><a href="/hour13/">第13个小时 · 英文伴读</a></h2>
       <div class="en">The 13th Hour: A Thriller — Richard Doetsch, Atria Books, 2009</div>
@@ -579,7 +582,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/hour13" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="思想与社会" data-pitch="最低工资、房租、关税、银行：一本没有公式的经济学，和另一边怎么说。" style="--tc: var(--t3)" data-progress="be-done-:29">
+    <article class="tut" data-shelf="思想与社会" data-pitch="最低工资、房租、关税、银行：一本没有公式的经济学，和另一边怎么说。" data-cover="300x438" style="--tc: var(--t3)" data-progress="be-done-:29">
       <div class="kicker">中译本对照 · 读懂概念和主线 · 从价格、利润到银行和贸易</div>
       <h2><a href="/basecon/">经济学的思维方式 · 导读</a></h2>
       <div class="en">Basic Economics, 5th edition — Thomas Sowell, Basic Books, 2015；读吴建新译本</div>
@@ -588,7 +591,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/basecon" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="思想与社会" data-pitch="有钱人为什么要让人看见自己在浪费？「炫耀性消费」就出自这本 1899 年的书。" style="--tc: var(--t4)" data-progress="lc-done-:22">
+    <article class="tut" data-shelf="思想与社会" data-pitch="有钱人为什么要让人看见自己在浪费？「炫耀性消费」就出自这本 1899 年的书。" data-cover="300x450" style="--tc: var(--t4)" data-progress="lc-done-:22">
       <div class="kicker">中译本对照 · 读懂概念和主线 · 从银匙、草坪到学袍</div>
       <h2><a href="/leisure/">有闲阶级论 · 导读</a></h2>
       <div class="en">The Theory of the Leisure Class — Thorstein Veblen, 1899；读凌复华、彭婧珞译本（上海译文 2019）</div>
@@ -597,7 +600,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/leisure" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="思想与社会" data-pitch="一个七十岁的老人，被民主的雅典投票判了死刑。他在法庭上说了什么，为什么有机会逃也不逃？" style="--tc: var(--t2)" data-progress="sc-done-:9">
+    <article class="tut" data-shelf="思想与社会" data-pitch="一个七十岁的老人，被民主的雅典投票判了死刑。他在法庭上说了什么，为什么有机会逃也不逃？" data-cover="300x450" style="--tc: var(--t2)" data-progress="sc-done-:9">
       <div class="kicker">全文对照 · 导读 · 从受审到喝下毒药，三篇连成一条线</div>
       <h2><a href="/socrates/">苏格拉底之死 · 对照导读</a></h2>
       <div class="en">Plato, Apology · Crito · Phaedo（开头和结尾）— H. N. Fowler 英译（Loeb，1914），本站中文新译</div>
@@ -606,7 +609,7 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/socrates" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
-    <article class="tut" data-shelf="思想与社会" data-pitch="一场酒，客人轮流讲什么是爱。「另一半」的故事就在这里，最后闯进来一个醉汉，说出他当年怎么追苏格拉底。" style="--tc: var(--t4)" data-progress="sy-done-:10">
+    <article class="tut" data-shelf="思想与社会" data-pitch="一场酒，客人轮流讲什么是爱。「另一半」的故事就在这里，最后闯进来一个醉汉，说出他当年怎么追苏格拉底。" data-cover="300x450" style="--tc: var(--t4)" data-progress="sy-done-:10">
       <div class="kicker">全文对照 · 导读 · 七篇讲辞，一篇接一篇</div>
       <h2><a href="/symposium/">会饮 · 对照导读</a></h2>
       <div class="en">Plato, Symposium — W. R. M. Lamb 英译（Loeb，1925），本站中文新译</div>
@@ -616,7 +619,7 @@
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/symposium" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
 
-    <article class="tut" data-shelf="科学与历史" data-pitch="一根蜡烛，讲了六场。火焰里面是空的，火里能滴下水来，最后讲到你自己的呼吸。讲的人是法拉第，听的是一屋子孩子。" style="--tc: var(--t2)" data-progress="cd-done-:15">
+    <article class="tut" data-shelf="科学与历史" data-pitch="一根蜡烛，讲了六场。火焰里面是空的，火里能滴下水来，最后讲到你自己的呼吸。讲的人是法拉第，听的是一屋子孩子。" data-cover="300x450" style="--tc: var(--t2)" data-progress="cd-done-:15">
       <div class="kicker">全文对照 · 导读 · 六场讲座，只讲一根蜡烛</div>
       <h2><a href="/candle/">蜡烛的故事 · 对照导读</a></h2>
       <div class="en">Michael Faraday, The Chemical History of a Candle（1861），本站中文新译</div>
@@ -666,7 +669,8 @@
 </script>
 <script>
   // 书架视图：新书台＋分格书柜，都从上面的 .tut 卡片生成。新增一本书：照旧复制卡片，写上 data-shelf（哪一格）、可选 data-pitch（上新书台时手写卡上的一句话），
-  // 再把 300px 宽的封面放进 covers/<目录名>.jpg。没有封面图的书写 data-cover="none"，自动画一张布面封面。
+  // 再把 300px 宽的封面放进 covers/<目录名>.jpg。没有封面图的书写 data-cover="none"，自动画一张布面封面；
+  // 有封面的写它的宽高 data-cover="300x450"（跑 my_book_companion/_tools/cover_size.py 自动填），封面没到时先占住位置。
   (() => {
     const ORDER = ["计算机与工程", "科学与历史", "经济与商业", "思想与社会", "文学与传记"];
     const CLOTH = ["#6e1f24", "#1e3354", "#24503a", "#1f5e63", "#4d2c5c", "#8a4325", "#3e5672", "#7d2846"];
@@ -686,13 +690,13 @@
       const author = (en.split(" — ")[1] || "").split(/[,，（(]/)[0].replace(/\s*主编$/, "").trim();
       const [, total] = (el.dataset.progress || ":0").split(":");
       const first = desc.split("。")[0];
-      return { i, el, href, full, nocover: el.dataset.cover === "none", title, kind, author, slug: href.replace(/\//g, ""), shelf: el.dataset.shelf || "其他",
+      return { i, el, href, full, nocover: el.dataset.cover === "none", size: el.dataset.cover?.match(/\d+/g), title, kind, author, slug: href.replace(/\//g, ""), shelf: el.dataset.shelf || "其他",
                pitch: el.dataset.pitch || (first.length > 46 ? first.slice(0, 44) + "……" : first + "。"),
                total: +total || 0, done: +el.dataset.done || 0, hay: (el.textContent + " " + href).toLowerCase() };
     });
     const reading = (b) => b.done > 0 && b.done < b.total;
     const made = (b) => `<div class="made" style="--c:${CLOTH[hash(b.slug) % CLOTH.length]}"><span>${esc(b.title)}</span><small>${esc(b.author)}</small></div>`;
-    const cover = (b) => b.nocover ? made(b) : `<img src="${BASE}covers/${esc(b.slug)}.jpg" alt="" loading="lazy" data-i="${b.i}">`;
+    const cover = (b) => b.nocover ? made(b) : `<img src="${BASE}covers/${esc(b.slug)}.jpg" alt="" loading="lazy" data-i="${b.i}"${b.size ? ` width="${b.size[0]}" height="${b.size[1]}"` : ""}>`;
     // 封面图缺了（比如 OSTEP、理想国没有封面）就换成布面封面
     document.addEventListener("error", (e) => {
       const img = e.target;
