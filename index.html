@@ -648,6 +648,16 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/seneca" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
+
+    <article class="tut" data-shelf="思想与社会" data-pitch="别人什么时候有权管你？密尔说：只有你要伤到别人的时候，为你好也不算。这么说的人，三岁学希腊文，二十岁突然什么都不想要了。" data-cover="300x450" style="--tc: var(--t4)" data-progress="ol-done-:19">
+      <div class="kicker">全文对照 · 导读 · 《论自由》全文，《自传》一章</div>
+      <h2><a href="/mill/">密尔 · 对照导读</a></h2>
+      <div class="en">John Stuart Mill, On Liberty（1859）&amp; Autobiography，第五章，本站中文新译</div>
+      <p class="desc">社会什么时候可以管你？1859 年的一本小书把这个问题争到了底：错话该不该让人说，怪人有什么用，毒药怎么卖，礼拜天能不能玩，孩子要不要强制上学。《论自由》全文，加《自传》里他二十岁那场精神危机，本站新译的中文和英文原文并排，挑了些英文词句讲给你听。每页理清他一步步怎么论证、站不站得住，讲当时的人和事、他自己的经历，再说今天怎么看，附本站的评论。不需要读过哲学。</p>
+      <ul class="tags"><li>18 页＋开读之前</li><li>英中对照全文</li><li>230 条注</li><li>249 条英文词句</li><li>69 张人物典故卡</li><li>63 张今天怎么看</li><li>28 幅示意图</li><li>全书回顾</li></ul>
+      <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
+      <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/mill" target="_blank" rel="noopener">GitHub ↗</a></div>
+    </article>
   </section>
 
   <section class="sync words" id="words" aria-label="我的词本">
@@ -838,7 +848,7 @@
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (!/^(fr|hw|po|ds|ml|cm|fc|dd|sp|pm|al|bt|up|dw|sg|uc|mm|fb|ts|eg|ec|ll|si|th|lc|sn)-star-/.test(k)) continue;
+        if (!/^(fr|hw|po|ds|ml|cm|fc|dd|sp|pm|al|bt|up|dw|sg|uc|mm|fb|ts|eg|ec|ll|si|th|lc|sn|ol)-star-/.test(k)) continue;
         n++;
         let s = null; try { s = JSON.parse(localStorage.getItem("home-srs-" + k)); } catch (e) {}
         if (!s || s.d <= Date.now()) due++;
