@@ -638,6 +638,16 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/montaigne" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
+
+    <article class="tut" data-shelf="思想与社会" data-pitch="住在澡堂楼上的老头，一样一样数楼下的噪音；坐船晕得跳了海；劝你看住时间，自己攒下三亿。两千年前写给朋友的信，像昨天寄到的。" data-cover="300x450" style="--tc: var(--t3)" data-progress="sn-done-:16">
+      <div class="kicker">全文对照 · 导读 · 一篇短论，十五封信</div>
+      <h2><a href="/seneca/">塞涅卡 · 对照导读</a></h2>
+      <div class="en">Seneca, De Brevitate Vitae &amp; Epistulae Morales（约 49–65 年），本站中文新译</div>
+      <p class="desc">他是罗马最有钱的人之一，当过暴君尼禄的老师，最后被这个学生逼死。《论生命之短暂》全文，加十五封写给朋友的信：时间、噪音、晕船、过节、奴隶、朋友死了、自己老了病了。全文放在站上，本站新译的中文和旧英译并排，挑了些英文词句讲给你听。每篇理清他劝什么、凭什么、站不站得住，讲他说的和做的对不对得上，再说今天怎么看，附本站的评论。不需要读过哲学，挑哪篇开头都行。</p>
+      <ul class="tags"><li>15 篇＋开读之前</li><li>英中对照全文</li><li>234 条注</li><li>209 条英文词句</li><li>45 张人物典故卡</li><li>53 张今天怎么看</li><li>25 幅示意图</li><li>全书回顾</li></ul>
+      <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 篇</span></div>
+      <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/seneca" target="_blank" rel="noopener">GitHub ↗</a></div>
+    </article>
   </section>
 
   <section class="sync words" id="words" aria-label="我的词本">
@@ -828,7 +838,7 @@
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (!/^(fr|hw|po|ds|ml|cm|fc|dd|sp|pm|al|bt|up|dw|sg|uc|mm|fb|ts|eg|ec|ll|si|th|lc)-star-/.test(k)) continue;
+        if (!/^(fr|hw|po|ds|ml|cm|fc|dd|sp|pm|al|bt|up|dw|sg|uc|mm|fb|ts|eg|ec|ll|si|th|lc|sn)-star-/.test(k)) continue;
         n++;
         let s = null; try { s = JSON.parse(localStorage.getItem("home-srs-" + k)); } catch (e) {}
         if (!s || s.d <= Date.now()) due++;
