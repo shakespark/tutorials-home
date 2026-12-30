@@ -658,6 +658,16 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/mill" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
+
+    <article class="tut" data-shelf="思想与社会" data-pitch="罗素小时候盼着自己早点死，五十八岁写这本书时说，日子一年比一年有滋味。他把办法写了下来：少盯着自己，多看看外面。哪些后来被研究证实了，哪些只是他的印象，这里一章一章对。" data-cover="300x450" style="--tc: var(--t4)" data-progress="hp-done-:18">
+      <div class="kicker">全文对照 · 导读 · 《幸福之路》全书十七章</div>
+      <h2><a href="/happy/">幸福之路 · 对照导读</a></h2>
+      <div class="en">Bertrand Russell, The Conquest of Happiness（1930），本站中文新译</div>
+      <p class="desc">人为什么不快乐？罗素数了九样：拜伦式的悲观、竞争、无聊、疲劳、嫉妒、罪恶感、总觉得别人在害自己、怕别人怎么说。快乐从哪里来？兴致、爱、家庭、工作、身外的兴趣。全书放在站上，本站新译的中文和英文原文并排，挑了些英文词句讲给你听。每章理清他一步步怎么说，把他的办法写成这一周就能试的小练习，讲罗素这个人和 1930 年的英国，再拿今天心理学的证据对一对，附本站的评论。</p>
+      <ul class="tags"><li>17 章＋开读之前</li><li>英中对照全文</li><li>217 条注</li><li>237 条英文词句</li><li>51 个小练习</li><li>66 张今天怎么看</li><li>33 幅示意图</li><li>全书回顾</li></ul>
+      <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 章</span></div>
+      <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/happy" target="_blank" rel="noopener">GitHub ↗</a></div>
+    </article>
   </section>
 
   <section class="sync words" id="words" aria-label="我的词本">
@@ -848,7 +858,7 @@
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (!/^(fr|hw|po|ds|ml|cm|fc|dd|sp|pm|al|bt|up|dw|sg|uc|mm|fb|ts|eg|ec|ll|si|th|lc|sn|ol)-star-/.test(k)) continue;
+        if (!/^(fr|hw|po|ds|ml|cm|fc|dd|sp|pm|al|bt|up|dw|sg|uc|mm|fb|ts|eg|ec|ll|si|th|lc|sn|ol|hp)-star-/.test(k)) continue;
         n++;
         let s = null; try { s = JSON.parse(localStorage.getItem("home-srs-" + k)); } catch (e) {}
         if (!s || s.d <= Date.now()) due++;
