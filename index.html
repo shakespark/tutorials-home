@@ -668,6 +668,15 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 章</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/happy" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
+    <article class="tut" data-shelf="文学与传记" data-pitch="十七岁逃出波士顿，口袋里只剩一块荷兰银元，到费城先买了三个面包卷。富兰克林老了以后自己写下后面的事：开印刷铺，办图书馆，给自己画一张美德表，放风筝。哪些写得太好看，哪些他没写，这里一章一章对。" data-cover="300x450" style="--tc: var(--t1)" data-progress="bf-done-:22">
+      <div class="kicker">全文对照 · 导读 · 《富兰克林自传》全书十九章＋附录</div>
+      <h2><a href="/franklin/">富兰克林自传 · 对照导读</a></h2>
+      <div class="en">Benjamin Franklin, Autobiography（1771–1790 年写），本站中文新译</div>
+      <p class="desc">蜡烛匠的小儿子，十二岁给哥哥当印刷学徒，十七岁逃到费城，后来成了印刷商、邮政局长、议员，靠一根玻璃管在欧洲出了名。这本书是他自己写的，写到 1757 年到伦敦为止。全书放在站上，本站新译的中文和英文原文并排，挑了些英文词句讲给你听。每章先说清哪一年、他几岁、人在哪，理清事情一步步怎么走；把他的办法写成这一周就能试的小练习，第九章那张美德表可以直接在页面上打点；讲书外面的事和十八世纪的背景，再拿史家查到的对一对他自己的说法，附本站的评论。书后附《致富之路》和三封短信。</p>
+      <ul class="tags"><li>19 章＋附录 2 页＋开读之前</li><li>英中对照全文</li><li>308 条注</li><li>319 条英文词句</li><li>57 个小练习</li><li>73 张今天怎么看</li><li>42 幅示意图</li><li>53 张照片和插图</li><li>全书回顾</li></ul>
+      <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 章</span></div>
+      <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/franklin" target="_blank" rel="noopener">GitHub ↗</a></div>
+    </article>
   </section>
 
   <section class="sync words" id="words" aria-label="我的词本">
@@ -858,7 +867,7 @@
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (!/^(fr|hw|po|ds|ml|cm|fc|dd|sp|pm|al|bt|up|dw|sg|uc|mm|fb|ts|eg|ec|ll|si|th|lc|sn|ol|hp)-star-/.test(k)) continue;
+        if (!/^(fr|hw|po|ds|ml|cm|fc|dd|sp|pm|al|bt|up|dw|sg|uc|mm|fb|ts|eg|ec|ll|si|th|lc|sn|ol|hp|bf)-star-/.test(k)) continue;
         n++;
         let s = null; try { s = JSON.parse(localStorage.getItem("home-srs-" + k)); } catch (e) {}
         if (!s || s.d <= Date.now()) due++;
