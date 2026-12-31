@@ -668,6 +668,15 @@
       <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 章</span></div>
       <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/happy" target="_blank" rel="noopener">GitHub ↗</a></div>
     </article>
+    <article class="tut" data-shelf="经济与商业" data-pitch="一块玻璃碎了，玻璃匠多挣六法郎，街坊说这是好事。巴斯夏问：房主本来要拿这六法郎去买的那双鞋呢？1850 年的一本小册子，十二个小故事教同一招：找出没人看见的那一半。这里一句句对着读，再看今天的经济学认不认。" data-cover="300x450" style="--tc: var(--t1)" data-progress="ba-done-:21">
+      <div class="kicker">全文对照 · 导读 · 《看得见的与看不见的》＋五篇短文</div>
+      <h2><a href="/bastiat/">巴斯夏 · 看得见的与看不见的</a></h2>
+      <div class="en">Frédéric Bastiat, That Which Is Seen, and That Which Is Not Seen（1850），本站中文新译</div>
+      <p class="desc">破窗、裁军、税、剧院、修路、中间商、关税、机器、信贷、殖民、奢侈、工作权：十二节各讲一个例子，每节都是同一个问法，「钱本来会去哪里」。后面附他最有名的五篇短文：做蜡烛的人写给议会的《烛工请愿书》（整篇反话）、《国家》、《法律》、《什么是货币》、《资本与利息》。中文是本站新译，从 1874 年的英译本转译、逐段对过法文，英译译错的地方照法文并加注，和英文并排，挑了些英文词句讲给你听。每页把他的账列成表：例子、看得见的、看不见的、结论；讲清 1848 年法国在争什么；他的每条论点标上成立、被改写、有争议，写明另一边怎么说；再给几道拿今天的事练手的题。不用学过经济学。</p>
+      <ul class="tags"><li>正文 8 页＋附录 12 页＋开读之前</li><li>英中对照全文</li><li>约 250 条注</li><li>318 条英文词句</li><li>41 个小练习</li><li>66 张今天怎么看</li><li>44 个概念</li><li>30 幅示意图</li><li>39 张照片</li><li>全书回顾</li></ul>
+      <div class="progress" hidden><div class="track"><div class="fill"></div></div><span>已读完 <b></b> 页</span></div>
+      <div class="foot"><span class="go">开始阅读 →</span><a class="src" href="https://github.com/shakespark/my-book-companion/tree/main/bastiat" target="_blank" rel="noopener">GitHub ↗</a></div>
+    </article>
     <article class="tut" data-shelf="文学与传记" data-pitch="六十七岁的达尔文每天下午写一个钟头，给儿孙讲自己：抓甲虫抓到塞进嘴里，差点因为鼻子的形状上不了船，列一张表算要不要结婚。儿子出版时删了五千多词，这里照手稿全放，删掉的地方都标着。" data-cover="300x450" style="--tc: var(--t1)" data-progress="da-done-:19">
       <div class="kicker">全文对照 · 导读 · 《达尔文自传》手稿全文＋附录</div>
       <h2><a href="/darwin/">达尔文自传 · 对照导读</a></h2>
@@ -876,7 +885,7 @@
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (!/^(fr|hw|po|ds|ml|cm|fc|dd|sp|pm|al|bt|up|dw|sg|uc|mm|fb|ts|eg|ec|ll|si|th|lc|sn|ol|hp|bf|da)-star-/.test(k)) continue;
+        if (!/^(fr|hw|po|ds|ml|cm|fc|dd|sp|pm|al|bt|up|dw|sg|uc|mm|fb|ts|eg|ec|ll|si|th|lc|sn|ol|hp|bf|da|ba)-star-/.test(k)) continue;
         n++;
         let s = null; try { s = JSON.parse(localStorage.getItem("home-srs-" + k)); } catch (e) {}
         if (!s || s.d <= Date.now()) due++;
